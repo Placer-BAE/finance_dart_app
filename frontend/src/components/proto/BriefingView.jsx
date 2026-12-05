@@ -24,7 +24,8 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
     try {
       setLiveLoading(true);
       setLiveError(null);
-      const res = await fetch(`/api/live/briefing?query=${encodeURIComponent(compCode || compName)}&year=2024`);
+      const corpParam = company?.corp_code ? `&corp_code=${encodeURIComponent(company.corp_code)}` : '';
+      const res = await fetch(`/api/live/briefing?query=${encodeURIComponent(compCode || compName)}${corpParam}&year=2025`);
       if (res.ok) {
         const json = await res.json();
         setLiveData(json);
@@ -77,7 +78,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
       });
     }
 
-    if (company && (company.isLive || (company.code && company.code !== '005930'))) {
+    if (company && (company.isLive || !PRESET_BRIEFINGS[compCode])) {
       fetchLiveBriefing();
     }
   }, [compCode, company]);
@@ -373,10 +374,10 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
                   {compCode} · 상장사
                 </span>
                 <span style={{ padding: '4px 10px', borderRadius: '999px', background: 'rgba(255,255,255,0.08)', color: '#D6E1EA' }}>
-                  {liveData?.filing_info?.report_nm || 'FY2025 사업보고서 · 최종본'}
+                  {liveData?.filing_info?.report_nm || `FY${liveData?.year || 2025} 사업보고서 · 최종본`}
                 </span>
                 <span style={{ padding: '4px 10px', borderRadius: '999px', background: 'rgba(255,255,255,0.08)', color: '#D6E1EA' }}>
-                  FY2024와 비교
+                  FY{(liveData?.year || 2025) - 1}와 비교
                 </span>
                 <span style={{ padding: '4px 10px', borderRadius: '999px', background: 'rgba(52,224,200,0.15)', color: '#7FF0DF' }}>
                   접수번호 {liveData?.filing_info?.rcept_no || '20260317000912'}
