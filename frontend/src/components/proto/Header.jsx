@@ -39,6 +39,13 @@ export default function Header({ activeTab, setActiveTab }) {
           </button>
           <button
             className="navlink"
+            onClick={() => setActiveTab('blueprint')}
+            style={activeTab === 'blueprint' ? { color: '#10161E', background: '#EEF1F4', border: '0', cursor: 'pointer', fontFamily: 'inherit' } : { border: '0', cursor: 'pointer', fontFamily: 'inherit', background: 'transparent' }}
+          >
+            설계·시나리오
+          </button>
+          <button
+            className="navlink"
             onClick={() => {
               setActiveTab('analysis');
               setTimeout(() => {

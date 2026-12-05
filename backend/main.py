@@ -32,10 +32,16 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS 설정 (Vercel 프론트엔드 및 로컬 개발 환경 허용)
+# CORS 설정 (환경변수 ALLOWED_ORIGINS 우선, 미설정 시 Vercel 배포 및 로컬 개발 도메인 허용)
+raw_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "https://financedartapp.vercel.app,http://localhost:5173,http://localhost:3000"
+)
+allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

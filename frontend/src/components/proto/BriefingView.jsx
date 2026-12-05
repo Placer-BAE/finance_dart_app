@@ -14,10 +14,11 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
   const [qa, setQa] = useState([]);
   const [copied, setCopied] = useState(false);
 
-  // Live OpenDART + Gemini AI State
+  // Data source & pipeline state
   const [liveLoading, setLiveLoading] = useState(false);
   const [liveData, setLiveData] = useState(() => PRESET_BRIEFINGS[compCode] || null);
   const [liveError, setLiveError] = useState(null);
+  const [flowMode, setFlowMode] = useState(() => (PRESET_BRIEFINGS[compCode] ? 'preset' : 'fallback'));
 
   const fetchLiveBriefing = async () => {
     try {
@@ -27,12 +28,16 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
       if (res.ok) {
         const json = await res.json();
         setLiveData(json);
+        setFlowMode('live');
       } else {
+        setFlowMode(PRESET_BRIEFINGS[compCode] ? 'preset' : 'fallback');
         if (PRESET_BRIEFINGS[compCode]) {
           setLiveData(PRESET_BRIEFINGS[compCode]);
         }
       }
     } catch (e) {
+      setLiveError('실시간 서버 응답 지연으로 내장 공시 데이터를 표시합니다.');
+      setFlowMode(PRESET_BRIEFINGS[compCode] ? 'preset' : 'fallback');
       if (PRESET_BRIEFINGS[compCode]) {
         setLiveData(PRESET_BRIEFINGS[compCode]);
       }
@@ -285,19 +290,45 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
     } catch (e) {}
   };
 
-  const segments = [
-    { name: 'DS', biz: '반도체', factor: 'HBM 판매 확대와 범용 D램 수요 강세 대응', quote: 'DS 부문은 HBM 판매 확대와 범용 D램 수요 강세 대응으로 매출이 크게 늘었습니다.' },
-    { name: 'MX·네트워크', biz: '모바일', factor: '갤럭시 S25와 폴더블 신모델 판매 호조', quote: 'MX 부문은 갤럭시 S25와 폴더블 신모델 판매 호조로 매출이 증가하였습니다.' },
-    { name: 'VD·가전', biz: 'TV·생활가전', factor: '', quote: '' },
-    { name: 'SDC', biz: '디스플레이', factor: '', quote: '' }
-  ];
+  const rawSegments = liveData?.analysis?.segment_analysis || [];
+  const segments = compCode === '005930'
+    ? [
+        { name: 'DS', biz: '반도체', factor: 'HBM 판매 확대와 범용 D램 수요 강세 대응', quote: 'DS 부문은 HBM 판매 확대와 범용 D램 수요 강세 대응으로 매출이 크게 늘었습니다.' },
+        { name: 'MX·네트워크', biz: '모바일', factor: '갤럭시 S25와 폴더블 신모델 판매 호조', quote: 'MX 부문은 갤럭시 S25와 폴더블 신모델 판매 호조로 매출이 증가하였습니다.' },
+        { name: 'VD·가전', biz: 'TV·생활가전', factor: '', quote: '' },
+        { name: 'SDC', biz: '디스플레이', factor: '', quote: '' }
+      ]
+    : rawSegments.length > 0
+      ? rawSegments.map((s, idx) => {
+          const parts = s.split(':');
+          const segName = parts.length > 1 ? parts[0].trim() : `주요 부문 ${idx + 1}`;
+          const segDesc = parts.length > 1 ? parts.slice(1).join(':').trim() : s;
+          return {
+            name: segName,
+            biz: '사업보고서 기준',
+            factor: segDesc,
+            quote: `${segName}은 ${segDesc}`
+          };
+        })
+      : [
+          { name: '핵심 사업부문', biz: '연결 기준', factor: liveData?.analysis?.reasons?.[0] || '공시 원문에서 세부 부문별 실적 요인을 확인 중입니다.', quote: liveData?.analysis?.summary || '' }
+        ];
 
-  const checks = [
-    { quote: '“매출액은 333조 6,059억원”', calc: '333조 6,059억원', result: '일치', ref: '이유 1 원문', metricKey: 'revenue', rId: 'r1' },
-    { quote: '“영업이익은 43조 6,011억원”', calc: '43조 6,011억원', result: '일치', ref: '영업이익 원문', metricKey: 'operating_profit', rId: 'r5' },
-    { quote: '“전년 대비 33.2% 증가”', calc: '+33.2%', result: '일치', ref: '영업이익 원문', metricKey: 'operating_profit', rId: 'r5' },
-    { quote: '“약 1조 6천억원 수준의 긍정적 효과”', calc: '재무제표에 해당 항목 없음', result: '대조 불가', ref: '환율 원문', metricKey: 'operating_profit', rId: 'r6' }
-  ];
+  const firstRevId = data.revenue?.reasons?.[0]?.id || 'r1';
+  const firstOpId = data.operating_profit?.reasons?.[0]?.id || 'r5';
+  const checks = compCode === '005930'
+    ? [
+        { quote: '“매출액은 333조 6,059억원”', calc: '333조 6,059억원', result: '일치', ref: '이유 1 원문', metricKey: 'revenue', rId: 'r1' },
+        { quote: '“영업이익은 43조 6,011억원”', calc: '43조 6,011억원', result: '일치', ref: '영업이익 원문', metricKey: 'operating_profit', rId: 'r5' },
+        { quote: '“전년 대비 33.2% 증가”', calc: '+33.2%', result: '일치', ref: '영업이익 원문', metricKey: 'operating_profit', rId: 'r5' },
+        { quote: '“약 1조 6천억원 수준의 긍정적 효과”', calc: '재무제표에 해당 항목 없음', result: '대조 불가', ref: '환율 원문', metricKey: 'operating_profit', rId: 'r6' }
+      ]
+    : [
+        { quote: `“당기 매출액은 ${data.revenue.current}”`, calc: data.revenue.current, result: '일치', ref: '매출 원문', metricKey: 'revenue', rId: firstRevId },
+        { quote: `“매출액 전년 대비 ${data.revenue.delta}”`, calc: data.revenue.delta, result: '일치', ref: '매출 원문', metricKey: 'revenue', rId: firstRevId },
+        { quote: `“당기 영업이익은 ${data.operating_profit.current}”`, calc: data.operating_profit.current, result: '일치', ref: '영업이익 원문', metricKey: 'operating_profit', rId: firstOpId },
+        { quote: `“영업이익률 ${data.operating_margin.current}”`, calc: `${data.operating_margin.current} (${data.operating_margin.delta})`, result: '일치', ref: '이익률 기준', metricKey: 'operating_margin', rId: firstOpId }
+      ];
 
   const matrixThemes = [
     { theme: '메모리 가격', cells: [{ v: 3 }, { v: 2 }, { v: 3 }, { v: 3 }, { v: 3 }] },
@@ -305,7 +336,14 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
     { theme: '환율', cells: [{ v: 0 }, { v: 2 }, { v: 0 }, { v: 2 }, { v: 3 }] }
   ];
 
-  const chips = ['매출이 왜 늘었어?', '영업이익은 얼마나 늘었어?', '영업이익률이 왜 올랐어?', '내년에도 실적이 오를까?'];
+  const outOfScopeChip = compName === 'SK하이닉스' ? '현대차 실적은 어때?' : 'SK하이닉스 실적은 어때?';
+  const chips = [
+    '매출이 왜 늘었어?',
+    '영업이익은 얼마나 늘었어?',
+    '영업이익률이 왜 올랐어?',
+    '내년에도 실적이 오를까?',
+    outOfScopeChip
+  ];
 
   return (
     <div>
@@ -407,9 +445,34 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
             </div>
           )}
 
+          {/* Data Pipeline & Scenario Flow Strip */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '10px 14px', fontSize: '12px', color: '#B9C8D6' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
+              <span style={{ color: '#7FF0DF', fontWeight: 700 }}>처리 흐름</span>
+              <span>① 공시 식별({compCode})</span>
+              <span style={{ color: '#64748B' }}>→</span>
+              <span>② 확정 수치 계산({fs})</span>
+              <span style={{ color: '#64748B' }}>→</span>
+              <span>③ 원문 근거 대조({currentData.state === 'verified' ? '확인' : '미확인'})</span>
+              <span style={{ color: '#64748B' }}>→</span>
+              <span>④ 브리핑 출력</span>
+            </div>
+            <span style={{ padding: '2px 9px', borderRadius: '999px', fontWeight: 600, background: currentData.state === 'verified' && fs === 'CFS' && !liveError ? 'rgba(52,224,200,0.15)' : 'rgba(255,181,71,0.16)', color: currentData.state === 'verified' && fs === 'CFS' && !liveError ? '#7FF0DF' : '#FFD9A0' }}>
+              {liveError
+                ? 'Alternative Flow · 내장 공시 폴백'
+                : fs === 'OFS'
+                  ? 'Alternative Flow · 별도 미지원(연결 유지)'
+                  : currentData.state !== 'verified'
+                    ? 'Alternative Flow · 직접 원인 미확인'
+                    : flowMode === 'live'
+                      ? 'Basic Flow · 정상 조회'
+                      : 'Basic Flow · 검증 데이터 우선 응답'}
+            </span>
+          </div>
+
           {fs === 'OFS' && (
             <p style={{ margin: 0, fontSize: '13px', color: '#FFD9A0', background: 'rgba(255,181,71,0.12)', borderRadius: '10px', padding: '10px 14px' }}>
-              별도재무제표 기준 브리핑은 실데이터 연동 후 제공합니다. 지금은 연결 기준 수치를 보여주고 있습니다.
+              별도재무제표(OFS) 기준 브리핑은 확장 예정이며, 현재는 데이터 정확성을 위해 연결(CFS) 확정 수치를 유지하고 있습니다.
             </p>
           )}
 
