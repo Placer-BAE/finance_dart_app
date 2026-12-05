@@ -445,34 +445,9 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
             </div>
           )}
 
-          {/* Data Pipeline & Scenario Flow Strip */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '10px 14px', fontSize: '12px', color: '#B9C8D6' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
-              <span style={{ color: '#7FF0DF', fontWeight: 700 }}>처리 흐름</span>
-              <span>① 공시 식별({compCode})</span>
-              <span style={{ color: '#64748B' }}>→</span>
-              <span>② 확정 수치 계산({fs})</span>
-              <span style={{ color: '#64748B' }}>→</span>
-              <span>③ 원문 근거 대조({currentData.state === 'verified' ? '확인' : '미확인'})</span>
-              <span style={{ color: '#64748B' }}>→</span>
-              <span>④ 브리핑 출력</span>
-            </div>
-            <span style={{ padding: '2px 9px', borderRadius: '999px', fontWeight: 600, background: currentData.state === 'verified' && fs === 'CFS' && !liveError ? 'rgba(52,224,200,0.15)' : 'rgba(255,181,71,0.16)', color: currentData.state === 'verified' && fs === 'CFS' && !liveError ? '#7FF0DF' : '#FFD9A0' }}>
-              {liveError
-                ? 'Alternative Flow · 내장 공시 폴백'
-                : fs === 'OFS'
-                  ? 'Alternative Flow · 별도 미지원(연결 유지)'
-                  : currentData.state !== 'verified'
-                    ? 'Alternative Flow · 직접 원인 미확인'
-                    : flowMode === 'live'
-                      ? 'Basic Flow · 정상 조회'
-                      : 'Basic Flow · 검증 데이터 우선 응답'}
-            </span>
-          </div>
-
           {fs === 'OFS' && (
             <p style={{ margin: 0, fontSize: '13px', color: '#FFD9A0', background: 'rgba(255,181,71,0.12)', borderRadius: '10px', padding: '10px 14px' }}>
-              별도재무제표(OFS) 기준 브리핑은 확장 예정이며, 현재는 데이터 정확성을 위해 연결(CFS) 확정 수치를 유지하고 있습니다.
+              별도재무제표(OFS) 기준 브리핑은 확장 예정이며, 현재는 연결(CFS) 확정 수치를 표시하고 있습니다.
             </p>
           )}
 

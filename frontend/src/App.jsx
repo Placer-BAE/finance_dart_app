@@ -4,10 +4,9 @@ import MainView from './components/proto/MainView';
 import BriefingView from './components/proto/BriefingView';
 import TimelineView from './components/proto/TimelineView';
 import AnalysisView from './components/proto/AnalysisView';
-import SystemBlueprintView from './components/proto/SystemBlueprintView';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('main'); // 'main', 'briefing', 'timeline', 'analysis', 'blueprint'
+  const [activeTab, setActiveTab] = useState('main'); // 'main', 'briefing', 'timeline', 'analysis'
   const [selectedCompany, setSelectedCompany] = useState({
     name: '삼성전자',
     code: '005930',
@@ -21,7 +20,6 @@ export default function App() {
       const hash = window.location.hash.replace('#', '');
       if (hash === 'timeline' || hash === 'Timeline') setActiveTab('timeline');
       else if (hash === 'analysis' || hash === 'Analysis') setActiveTab('analysis');
-      else if (hash === 'blueprint' || hash === 'Blueprint') setActiveTab('blueprint');
       else if (hash === 'briefing' || hash === 'Briefing') setActiveTab('briefing');
       else if (hash === 'main' || hash === 'Main' || !hash) setActiveTab('main');
     };
@@ -71,16 +69,6 @@ export default function App() {
 
       {activeTab === 'analysis' && (
         <AnalysisView onGoBriefing={handleSelectCompany} />
-      )}
-
-      {activeTab === 'blueprint' && (
-        <SystemBlueprintView
-          onGoBriefing={handleSelectCompany}
-          onGoMain={() => {
-            setActiveTab('main');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
       )}
     </div>
   );
