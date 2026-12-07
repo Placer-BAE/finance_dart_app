@@ -59,114 +59,124 @@ function fmtKRW(val) {
 }
 
 async function fetchDartFinancials(apiKey, corpCode, year) {
-  const url = `https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?crtfc_key=${encodeURIComponent(apiKey)}&corp_code=${encodeURIComponent(corpCode)}&bsns_year=${year}&reprt_code=11011`;
-  const resp = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-  if (!resp.ok) return { status: String(resp.status), financials: null };
-  const data = await resp.json();
-  if (data.status !== '000' || !Array.isArray(data.list)) {
-    return { status: data.status || 'ERR', message: data.message, financials: null };
-  }
-
-  const rows = data.list;
-  const cfsRows = rows.filter((r) => r.fs_div === 'CFS');
-  const targetRows = cfsRows.length > 0 ? cfsRows : rows;
-  const fsDiv = cfsRows.length > 0 ? 'CFS' : 'OFS';
-
-  const result = {
-    bsns_year: year,
-    corp_code: corpCode,
-    fs_div: fsDiv,
-    revenue_label: '매출액',
-    is_financial: false,
-    revenue: { current: 0, prior: 0, growth_rate: 0.0 },
-    operating_profit: { current: 0, prior: 0, growth_rate: 0.0 },
-    net_profit: { current: 0, prior: 0, growth_rate: 0.0 },
-    operating_margin: { current: 0.0, prior: 0.0, diff_pp: 0.0 }
-  };
-
-  // 금융업(은행·금융지주·보험) 전용 수익 계정 후보
-  const finAccounts = {
-    interest_income: { current: 0, prior: 0 },
-    net_interest: { current: 0, prior: 0 },
-    net_fee: { current: 0, prior: 0 },
-    insurance_income: { current: 0, prior: 0 }
-  };
-
-  for (const r of targetRows) {
-    const nm = (r.account_nm || '').trim();
-    const thstrm = cleanNum(r.thstrm_amount);
-    const frmtrm = cleanNum(r.frmtrm_amount);
-
-    if ((nm.includes('매출액') || nm.includes('수익(매출액)') || nm === '영업수익') && result.revenue.current === 0) {
-      result.revenue.current = thstrm;
-      result.revenue.prior = frmtrm;
-    } else if (nm === '이자수익' && finAccounts.interest_income.current === 0) {
-      finAccounts.interest_income.current = thstrm;
-      finAccounts.interest_income.prior = frmtrm;
-    } else if (nm.includes('순이자손익') && finAccounts.net_interest.current === 0) {
-      finAccounts.net_interest.current = thstrm;
-      finAccounts.net_interest.prior = frmtrm;
-    } else if (nm.includes('순수수료손익') && finAccounts.net_fee.current === 0) {
-      finAccounts.net_fee.current = thstrm;
-      finAccounts.net_fee.prior = frmtrm;
-    } else if (nm.includes('보험료수익') && finAccounts.insurance_income.current === 0) {
-      finAccounts.insurance_income.current = thstrm;
-      finAccounts.insurance_income.prior = frmtrm;
-    } else if (nm.includes('영업이익') && result.operating_profit.current === 0) {
-      result.operating_profit.current = thstrm;
-      result.operating_profit.prior = frmtrm;
-    } else if (nm.includes('당기순이익') && result.net_profit.current === 0) {
-      result.net_profit.current = thstrm;
-      result.net_profit.prior = frmtrm;
+  try {
+    const url = `https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?crtfc_key=${encodeURIComponent(apiKey)}&corp_code=${encodeURIComponent(corpCode)}&bsns_year=${year}&reprt_code=11011`;
+    const resp = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      signal: AbortSignal.timeout(6500)
+    });
+    if (!resp.ok) return { status: String(resp.status), financials: null };
+    const data = await resp.json();
+    if (data.status !== '000' || !Array.isArray(data.list)) {
+      return { status: data.status || 'ERR', message: data.message, financials: null };
     }
-  }
 
-  // 일반 매출액 계정이 없는 금융업(은행·금융지주·보험) 자동 매핑
-  if (result.revenue.current === 0) {
-    if (finAccounts.interest_income.current !== 0) {
-      result.revenue.current = finAccounts.interest_income.current;
-      result.revenue.prior = finAccounts.interest_income.prior;
-      result.revenue_label = '이자수익';
-      result.is_financial = true;
-    } else if (finAccounts.net_interest.current !== 0) {
-      result.revenue.current = finAccounts.net_interest.current;
-      result.revenue.prior = finAccounts.net_interest.prior;
-      result.revenue_label = '순이자손익';
-      result.is_financial = true;
-    } else if (finAccounts.insurance_income.current !== 0) {
-      result.revenue.current = finAccounts.insurance_income.current;
-      result.revenue.prior = finAccounts.insurance_income.prior;
-      result.revenue_label = '보험료수익';
-      result.is_financial = true;
-    }
-  }
+    const rows = data.list;
+    const cfsRows = rows.filter((r) => r.fs_div === 'CFS');
+    const targetRows = cfsRows.length > 0 ? cfsRows : rows;
+    const fsDiv = cfsRows.length > 0 ? 'CFS' : 'OFS';
 
-  if (result.is_financial) {
-    result.financial_details = {
-      net_interest_income: finAccounts.net_interest.current,
-      net_fee_income: finAccounts.net_fee.current
+    const result = {
+      bsns_year: year,
+      corp_code: corpCode,
+      fs_div: fsDiv,
+      revenue_label: '매출액',
+      is_financial: false,
+      revenue: { current: 0, prior: 0, growth_rate: 0.0 },
+      operating_profit: { current: 0, prior: 0, growth_rate: 0.0 },
+      net_profit: { current: 0, prior: 0, growth_rate: 0.0 },
+      operating_margin: { current: 0.0, prior: 0.0, diff_pp: 0.0 }
     };
-  }
 
-  result.revenue.growth_rate = calcGrowth(result.revenue.current, result.revenue.prior);
-  result.operating_profit.growth_rate = calcGrowth(result.operating_profit.current, result.operating_profit.prior);
-  result.net_profit.growth_rate = calcGrowth(result.net_profit.current, result.net_profit.prior);
+    // 금융업(은행·금융지주·보험) 전용 수익 계정 후보
+    const finAccounts = {
+      interest_income: { current: 0, prior: 0 },
+      net_interest: { current: 0, prior: 0 },
+      net_fee: { current: 0, prior: 0 },
+      insurance_income: { current: 0, prior: 0 }
+    };
 
-  if (result.revenue.current > 0) {
-    result.operating_margin.current = Number(((result.operating_profit.current / result.revenue.current) * 100).toFixed(2));
-  }
-  if (result.revenue.prior > 0) {
-    result.operating_margin.prior = Number(((result.operating_profit.prior / result.revenue.prior) * 100).toFixed(2));
-  }
-  result.operating_margin.diff_pp = Number((result.operating_margin.current - result.operating_margin.prior).toFixed(2));
+    for (const r of targetRows) {
+      const nm = (r.account_nm || '').trim();
+      const thstrm = cleanNum(r.thstrm_amount);
+      const frmtrm = cleanNum(r.frmtrm_amount);
 
-  return { status: '000', financials: result };
+      if ((nm.includes('매출액') || nm.includes('수익(매출액)') || nm === '영업수익') && result.revenue.current === 0) {
+        result.revenue.current = thstrm;
+        result.revenue.prior = frmtrm;
+      } else if (nm === '이자수익' && finAccounts.interest_income.current === 0) {
+        finAccounts.interest_income.current = thstrm;
+        finAccounts.interest_income.prior = frmtrm;
+      } else if (nm.includes('순이자손익') && finAccounts.net_interest.current === 0) {
+        finAccounts.net_interest.current = thstrm;
+        finAccounts.net_interest.prior = frmtrm;
+      } else if (nm.includes('순수수료손익') && finAccounts.net_fee.current === 0) {
+        finAccounts.net_fee.current = thstrm;
+        finAccounts.net_fee.prior = frmtrm;
+      } else if (nm.includes('보험료수익') && finAccounts.insurance_income.current === 0) {
+        finAccounts.insurance_income.current = thstrm;
+        finAccounts.insurance_income.prior = frmtrm;
+      } else if (nm.includes('영업이익') && result.operating_profit.current === 0) {
+        result.operating_profit.current = thstrm;
+        result.operating_profit.prior = frmtrm;
+      } else if (nm.includes('당기순이익') && result.net_profit.current === 0) {
+        result.net_profit.current = thstrm;
+        result.net_profit.prior = frmtrm;
+      }
+    }
+
+    // 일반 매출액 계정이 없는 금융업(은행·금융지주·보험) 자동 매핑
+    if (result.revenue.current === 0) {
+      if (finAccounts.interest_income.current !== 0) {
+        result.revenue.current = finAccounts.interest_income.current;
+        result.revenue.prior = finAccounts.interest_income.prior;
+        result.revenue_label = '이자수익';
+        result.is_financial = true;
+      } else if (finAccounts.net_interest.current !== 0) {
+        result.revenue.current = finAccounts.net_interest.current;
+        result.revenue.prior = finAccounts.net_interest.prior;
+        result.revenue_label = '순이자손익';
+        result.is_financial = true;
+      } else if (finAccounts.insurance_income.current !== 0) {
+        result.revenue.current = finAccounts.insurance_income.current;
+        result.revenue.prior = finAccounts.insurance_income.prior;
+        result.revenue_label = '보험료수익';
+        result.is_financial = true;
+      }
+    }
+
+    if (result.is_financial) {
+      result.financial_details = {
+        net_interest_income: finAccounts.net_interest.current,
+        net_fee_income: finAccounts.net_fee.current
+      };
+    }
+
+    result.revenue.growth_rate = calcGrowth(result.revenue.current, result.revenue.prior);
+    result.operating_profit.growth_rate = calcGrowth(result.operating_profit.current, result.operating_profit.prior);
+    result.net_profit.growth_rate = calcGrowth(result.net_profit.current, result.net_profit.prior);
+
+    if (result.revenue.current > 0) {
+      result.operating_margin.current = Number(((result.operating_profit.current / result.revenue.current) * 100).toFixed(2));
+    }
+    if (result.revenue.prior > 0) {
+      result.operating_margin.prior = Number(((result.operating_profit.prior / result.revenue.prior) * 100).toFixed(2));
+    }
+    result.operating_margin.diff_pp = Number((result.operating_margin.current - result.operating_margin.prior).toFixed(2));
+
+    return { status: '000', financials: result };
+  } catch (e) {
+    return { status: 'TIMEOUT', message: e.message, financials: null };
+  }
 }
 
 async function fetchLatestFilingInfo(apiKey, corpCode, year) {
   try {
     const url = `https://opendart.fss.or.kr/api/list.json?crtfc_key=${encodeURIComponent(apiKey)}&corp_code=${encodeURIComponent(corpCode)}&bgn_de=${year}0101&pblntf_ty=A`;
-    const resp = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    const resp = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      signal: AbortSignal.timeout(4500)
+    });
     if (!resp.ok) return null;
     const data = await resp.json();
     if (data.status !== '000' || !Array.isArray(data.list) || data.list.length === 0) return null;
@@ -208,6 +218,7 @@ async function callGeminiSummary(geminiKey, comp, year, fin, filingInfo) {
     const resp = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(4000),
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
@@ -241,17 +252,19 @@ export default async function handler(req, res) {
   const dartApiKey = process.env.OPENDART_API_KEY || '1c3175ddfbf927ad408598aec6cb2c4ea7685cf1';
   const geminiApiKey = process.env.GEMINI_API_KEY || '';
 
-  // Try requested year, then fall back to prior fiscal years if not yet filed
-  const yearsToTry = Array.from(new Set([requestedYear, 2025, 2024, 2023])).sort((a, b) => b - a);
-  let finRes = null;
+  // Fetch requested year financials and filing list in parallel to stay well under Vercel 10s limit
+  let [finRes, filingInfo] = await Promise.all([
+    fetchDartFinancials(dartApiKey, comp.corp_code, requestedYear),
+    fetchLatestFilingInfo(dartApiKey, comp.corp_code, requestedYear)
+  ]);
   let actualYear = requestedYear;
 
-  for (const yr of yearsToTry) {
-    const attempt = await fetchDartFinancials(dartApiKey, comp.corp_code, yr);
+  if (!finRes || finRes.status !== '000' || !finRes.financials || (finRes.financials.revenue.current === 0 && finRes.financials.operating_profit.current === 0)) {
+    const fallbackYear = requestedYear === 2025 ? 2024 : 2023;
+    const attempt = await fetchDartFinancials(dartApiKey, comp.corp_code, fallbackYear);
     if (attempt.status === '000' && attempt.financials && (attempt.financials.revenue.current !== 0 || attempt.financials.operating_profit.current !== 0)) {
       finRes = attempt;
-      actualYear = yr;
-      break;
+      actualYear = fallbackYear;
     }
   }
 
@@ -263,7 +276,6 @@ export default async function handler(req, res) {
   }
 
   const fin = finRes.financials;
-  const filingInfo = await fetchLatestFilingInfo(dartApiKey, comp.corp_code, actualYear);
 
   let analysis = await callGeminiSummary(geminiApiKey, comp, actualYear, fin, filingInfo);
   let llmModel = 'Gemini Flash';

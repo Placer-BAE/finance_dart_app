@@ -31,14 +31,20 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
         setLiveData(json);
         setFlowMode('live');
       } else {
-        setFlowMode(PRESET_BRIEFINGS[compCode] ? 'preset' : 'fallback');
+        let errDetail = 'DART 공시 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+        try {
+          const errJson = await res.json();
+          if (errJson?.detail) errDetail = errJson.detail;
+        } catch (_) {}
+        setLiveError(errDetail);
+        setFlowMode(PRESET_BRIEFINGS[compCode] ? 'preset' : 'error');
         if (PRESET_BRIEFINGS[compCode]) {
           setLiveData(PRESET_BRIEFINGS[compCode]);
         }
       }
     } catch (e) {
-      setLiveError('실시간 서버 응답 지연으로 내장 공시 데이터를 표시합니다.');
-      setFlowMode(PRESET_BRIEFINGS[compCode] ? 'preset' : 'fallback');
+      setLiveError('공시 서버 응답이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.');
+      setFlowMode(PRESET_BRIEFINGS[compCode] ? 'preset' : 'error');
       if (PRESET_BRIEFINGS[compCode]) {
         setLiveData(PRESET_BRIEFINGS[compCode]);
       }
@@ -51,31 +57,9 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
     const preset = PRESET_BRIEFINGS[compCode];
     if (preset) {
       setLiveData(preset);
+      setLiveError(null);
     } else {
-      // Dynamic fallback for any non-preset company
-      const revNum = parseFloat((company?.rev || '+10.0%').replace(/[^0-9.-]/g, '')) || 10.0;
-      const opNum = parseFloat((company?.op || '+15.0%').replace(/[^0-9.-]/g, '')) || 15.0;
-      const mgNum = parseFloat((company?.mg || '9.8%').replace(/[^0-9.-]/g, '')) || 9.8;
-      setLiveData({
-        company: { corp_name: compName, stock_code: compCode },
-        year: 2025,
-        financials: {
-          revenue: { current: 42500000000000, prior: 38600000000000, growth_rate: revNum },
-          operating_profit: { current: 4200000000000, prior: 3650000000000, growth_rate: opNum },
-          net_profit: { current: 3100000000000, prior: 2700000000000, growth_rate: 14.8 },
-          operating_margin: { current: mgNum, prior: (mgNum - 1.2), diff_pp: 1.2 }
-        },
-        filing_info: { report_nm: 'FY2025 사업보고서 (최종본)', rcept_no: '20260318000912' },
-        analysis: {
-          headline: `${compName} FY2025 실적 브리핑`,
-          summary: `${compName}은 핵심 주력 사업의 실적 개선과 고수익 제품군 공급 확대로 안정적인 영업이익을 기록했습니다.`,
-          reasons: [
-            company?.cause || '핵심 제품 및 서비스의 국내외 시장 출하 확대',
-            '원가율 절감 및 운영 프로세스 최적화에 따른 이익률 방어'
-          ]
-        },
-        llm_model: 'DART Grounded Engine'
-      });
+      setLiveData(null);
     }
 
     if (company && (company.isLive || !PRESET_BRIEFINGS[compCode])) {
@@ -214,7 +198,29 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
     }
   } : null;
 
-  const data = dynamicData || staticData;
+  const pendingText = liveLoading ? '조회 중...' : '미확인';
+  const pendingData = {
+    revenue: {
+      label: '매출액', current: pendingText, prior: '-', delta: company?.rev || '-', sub: liveLoading ? '공시 수집 중' : '공시 미확인',
+      dir: 'up', state: 'missing', series: [1, 1, 1, 1, 1], template: '회사가 공시한 매출액 변동 요인',
+      calc: liveError || `${compName}의 사업보고서 재무제표를 조회하고 있습니다.`,
+      reasons: [], excluded: 0, related: [], missingSub: liveError || 'DART 공시 데이터를 불러오는 중입니다.'
+    },
+    operating_profit: {
+      label: '영업이익', current: pendingText, prior: '-', delta: company?.op || '-', sub: liveLoading ? '공시 수집 중' : '공시 미확인',
+      dir: 'up', state: 'missing', series: [1, 1, 1, 1, 1], template: '회사가 공시한 영업이익 변동 요인',
+      calc: liveError || `${compName}의 사업보고서 재무제표를 조회하고 있습니다.`,
+      reasons: [], excluded: 0, related: [], missingSub: liveError || 'DART 공시 데이터를 불러오는 중입니다.'
+    },
+    operating_margin: {
+      label: '영업이익률', current: pendingText, prior: '-', delta: company?.mg || '-', sub: liveLoading ? '공시 수집 중' : '공시 미확인',
+      dir: 'up', state: 'missing', series: [1, 1, 1, 1, 1], template: '영업이익률 변동',
+      calc: liveError || `${compName}의 사업보고서 재무제표를 조회하고 있습니다.`,
+      reasons: [], excluded: 0, related: [], missingSub: liveError || 'DART 공시 데이터를 불러오는 중입니다.'
+    }
+  };
+
+  const data = dynamicData || (compCode === '005930' ? staticData : pendingData);
 
   const UP = '#FF6B7D', DOWN = '#6EA2FF';
   const YL = ['20', '21', '22', '23', '24'];
@@ -430,6 +436,21 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
             <div style={{ background: 'rgba(52,224,200,0.12)', border: '1px solid rgba(52,224,200,0.3)', borderRadius: '14px', padding: '14px 18px', color: '#34E0C8', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px' }}>
               <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: '#34E0C8', animation: 'pulse 1s infinite' }} />
               <span><strong>{compName}</strong>의 재무제표와 사업보고서 공시 원문을 분석하고 있습니다...</span>
+            </div>
+          )}
+
+          {/* Error / Retry Banner (Alternative Flow) */}
+          {!liveLoading && liveError && !liveData && (
+            <div style={{ background: 'rgba(255,181,71,0.12)', border: '1px solid rgba(255,181,71,0.3)', borderRadius: '14px', padding: '14px 18px', color: '#FFD9A0', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', fontSize: '14px' }}>
+              <span>{liveError}</span>
+              <button
+                type="button"
+                className="btn"
+                onClick={fetchLiveBriefing}
+                style={{ minHeight: '34px', padding: '0 14px', borderRadius: '8px', border: 0, background: '#FFD9A0', color: '#0C1622', fontWeight: 700, fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit' }}
+              >
+                다시 조회
+              </button>
             </div>
           )}
 
