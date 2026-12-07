@@ -61,6 +61,8 @@ class OpenDartFetcher:
         result = {
             "bsns_year": bsns_year,
             "corp_code": corp_code,
+            "revenue_label": "매출액",
+            "is_financial": False,
             "revenue": {"current": 0, "prior": 0, "growth_rate": 0.0},
             "operating_profit": {"current": 0, "prior": 0, "growth_rate": 0.0},
             "net_profit": {"current": 0, "prior": 0, "growth_rate": 0.0},
@@ -80,8 +82,12 @@ class OpenDartFetcher:
         cfs_rows = [r for r in rows if r.get("fs_div") == "CFS"]
         target_rows = cfs_rows if cfs_rows else rows
 
+        interest_inc = {"current": 0, "prior": 0}
+        net_interest = {"current": 0, "prior": 0}
+        insurance_inc = {"current": 0, "prior": 0}
+
         for r in target_rows:
-            nm = r.get("account_nm", "")
+            nm = (r.get("account_nm") or "").strip()
             thstrm = clean_num(r.get("thstrm_amount"))
             frmtrm = clean_num(r.get("frmtrm_amount"))
 
@@ -89,16 +95,40 @@ class OpenDartFetcher:
                 if result["revenue"]["current"] == 0:
                     result["revenue"]["current"] = thstrm
                     result["revenue"]["prior"] = frmtrm
-
+            elif nm == "이자수익" and interest_inc["current"] == 0:
+                interest_inc["current"] = thstrm
+                interest_inc["prior"] = frmtrm
+            elif "순이자손익" in nm and net_interest["current"] == 0:
+                net_interest["current"] = thstrm
+                net_interest["prior"] = frmtrm
+            elif "보험료수익" in nm and insurance_inc["current"] == 0:
+                insurance_inc["current"] = thstrm
+                insurance_inc["prior"] = frmtrm
             elif "영업이익" in nm:
                 if result["operating_profit"]["current"] == 0:
                     result["operating_profit"]["current"] = thstrm
                     result["operating_profit"]["prior"] = frmtrm
-
             elif "당기순이익" in nm:
                 if result["net_profit"]["current"] == 0:
                     result["net_profit"]["current"] = thstrm
                     result["net_profit"]["prior"] = frmtrm
+
+        if result["revenue"]["current"] == 0:
+            if interest_inc["current"] != 0:
+                result["revenue"]["current"] = interest_inc["current"]
+                result["revenue"]["prior"] = interest_inc["prior"]
+                result["revenue_label"] = "이자수익"
+                result["is_financial"] = True
+            elif net_interest["current"] != 0:
+                result["revenue"]["current"] = net_interest["current"]
+                result["revenue"]["prior"] = net_interest["prior"]
+                result["revenue_label"] = "순이자손익"
+                result["is_financial"] = True
+            elif insurance_inc["current"] != 0:
+                result["revenue"]["current"] = insurance_inc["current"]
+                result["revenue"]["prior"] = insurance_inc["prior"]
+                result["revenue_label"] = "보험료수익"
+                result["is_financial"] = True
 
         # 증감률 및 마진율 계산
         def calc_growth(curr, prior):

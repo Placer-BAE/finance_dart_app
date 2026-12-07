@@ -135,9 +135,11 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
     }
   };
 
+  const revLabel = liveData?.financials?.revenue_label || '매출액';
+
   const dynamicData = (liveData && liveData.financials) ? {
     revenue: {
-      label: '매출액',
+      label: revLabel,
       current: fmtCurrency(liveData.financials.revenue.current, false),
       prior: fmtCurrency(liveData.financials.revenue.prior, true),
       delta: `${liveData.financials.revenue.growth_rate > 0 ? '+' : ''}${liveData.financials.revenue.growth_rate}%`,
@@ -151,8 +153,8 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
         Math.max(1, liveData.financials.revenue.prior / 1e12),
         Math.max(1, liveData.financials.revenue.current / 1e12)
       ],
-      template: '회사가 공시한 매출액 증가 요인',
-      calc: `${compName}의 당기 매출액은 ${fmtCurrency(liveData.financials.revenue.prior, true)}에서 ${fmtCurrency(liveData.financials.revenue.current, true)}으로 ${liveData.financials.revenue.growth_rate > 0 ? '+' : ''}${liveData.financials.revenue.growth_rate}% 변동했습니다 (DART 연결 확정치 계산 결과).`,
+      template: `회사가 공시한 ${revLabel} 변동 요인`,
+      calc: `${compName}의 당기 ${revLabel}은 ${fmtCurrency(liveData.financials.revenue.prior, true)}에서 ${fmtCurrency(liveData.financials.revenue.current, true)}으로 ${liveData.financials.revenue.growth_rate > 0 ? '+' : ''}${liveData.financials.revenue.growth_rate}% 변동했습니다 (DART 확정치 계산 결과).`,
       reasons: (liveData.analysis.reasons || []).map((r, i) => ({
         id: `lr${i}`,
         level: 3,
@@ -325,8 +327,8 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
         { quote: '“약 1조 6천억원 수준의 긍정적 효과”', calc: '재무제표에 해당 항목 없음', result: '대조 불가', ref: '환율 원문', metricKey: 'operating_profit', rId: 'r6' }
       ]
     : [
-        { quote: `“당기 매출액은 ${data.revenue.current}”`, calc: data.revenue.current, result: '일치', ref: '매출 원문', metricKey: 'revenue', rId: firstRevId },
-        { quote: `“매출액 전년 대비 ${data.revenue.delta}”`, calc: data.revenue.delta, result: '일치', ref: '매출 원문', metricKey: 'revenue', rId: firstRevId },
+        { quote: `“당기 ${revLabel}은 ${data.revenue.current}”`, calc: data.revenue.current, result: '일치', ref: `${revLabel} 원문`, metricKey: 'revenue', rId: firstRevId },
+        { quote: `“${revLabel} 전년 대비 ${data.revenue.delta}”`, calc: data.revenue.delta, result: '일치', ref: `${revLabel} 원문`, metricKey: 'revenue', rId: firstRevId },
         { quote: `“당기 영업이익은 ${data.operating_profit.current}”`, calc: data.operating_profit.current, result: '일치', ref: '영업이익 원문', metricKey: 'operating_profit', rId: firstOpId },
         { quote: `“영업이익률 ${data.operating_margin.current}”`, calc: `${data.operating_margin.current} (${data.operating_margin.delta})`, result: '일치', ref: '이익률 기준', metricKey: 'operating_margin', rId: firstOpId }
       ];

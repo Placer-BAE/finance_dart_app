@@ -76,20 +76,42 @@ async function fetchDartFinancials(apiKey, corpCode, year) {
     bsns_year: year,
     corp_code: corpCode,
     fs_div: fsDiv,
+    revenue_label: '매출액',
+    is_financial: false,
     revenue: { current: 0, prior: 0, growth_rate: 0.0 },
     operating_profit: { current: 0, prior: 0, growth_rate: 0.0 },
     net_profit: { current: 0, prior: 0, growth_rate: 0.0 },
     operating_margin: { current: 0.0, prior: 0.0, diff_pp: 0.0 }
   };
 
+  // 금융업(은행·금융지주·보험) 전용 수익 계정 후보
+  const finAccounts = {
+    interest_income: { current: 0, prior: 0 },
+    net_interest: { current: 0, prior: 0 },
+    net_fee: { current: 0, prior: 0 },
+    insurance_income: { current: 0, prior: 0 }
+  };
+
   for (const r of targetRows) {
-    const nm = r.account_nm || '';
+    const nm = (r.account_nm || '').trim();
     const thstrm = cleanNum(r.thstrm_amount);
     const frmtrm = cleanNum(r.frmtrm_amount);
 
     if ((nm.includes('매출액') || nm.includes('수익(매출액)') || nm === '영업수익') && result.revenue.current === 0) {
       result.revenue.current = thstrm;
       result.revenue.prior = frmtrm;
+    } else if (nm === '이자수익' && finAccounts.interest_income.current === 0) {
+      finAccounts.interest_income.current = thstrm;
+      finAccounts.interest_income.prior = frmtrm;
+    } else if (nm.includes('순이자손익') && finAccounts.net_interest.current === 0) {
+      finAccounts.net_interest.current = thstrm;
+      finAccounts.net_interest.prior = frmtrm;
+    } else if (nm.includes('순수수료손익') && finAccounts.net_fee.current === 0) {
+      finAccounts.net_fee.current = thstrm;
+      finAccounts.net_fee.prior = frmtrm;
+    } else if (nm.includes('보험료수익') && finAccounts.insurance_income.current === 0) {
+      finAccounts.insurance_income.current = thstrm;
+      finAccounts.insurance_income.prior = frmtrm;
     } else if (nm.includes('영업이익') && result.operating_profit.current === 0) {
       result.operating_profit.current = thstrm;
       result.operating_profit.prior = frmtrm;
@@ -97,6 +119,33 @@ async function fetchDartFinancials(apiKey, corpCode, year) {
       result.net_profit.current = thstrm;
       result.net_profit.prior = frmtrm;
     }
+  }
+
+  // 일반 매출액 계정이 없는 금융업(은행·금융지주·보험) 자동 매핑
+  if (result.revenue.current === 0) {
+    if (finAccounts.interest_income.current !== 0) {
+      result.revenue.current = finAccounts.interest_income.current;
+      result.revenue.prior = finAccounts.interest_income.prior;
+      result.revenue_label = '이자수익';
+      result.is_financial = true;
+    } else if (finAccounts.net_interest.current !== 0) {
+      result.revenue.current = finAccounts.net_interest.current;
+      result.revenue.prior = finAccounts.net_interest.prior;
+      result.revenue_label = '순이자손익';
+      result.is_financial = true;
+    } else if (finAccounts.insurance_income.current !== 0) {
+      result.revenue.current = finAccounts.insurance_income.current;
+      result.revenue.prior = finAccounts.insurance_income.prior;
+      result.revenue_label = '보험료수익';
+      result.is_financial = true;
+    }
+  }
+
+  if (result.is_financial) {
+    result.financial_details = {
+      net_interest_income: finAccounts.net_interest.current,
+      net_fee_income: finAccounts.net_fee.current
+    };
   }
 
   result.revenue.growth_rate = calcGrowth(result.revenue.current, result.revenue.prior);
@@ -221,13 +270,20 @@ export default async function handler(req, res) {
 
   if (!analysis) {
     llmModel = 'DART Grounded Engine';
+    const revLabel = fin.revenue_label || '매출액';
     const revDir = fin.revenue.growth_rate >= 0 ? '증가' : '감소';
     const opDir = fin.operating_profit.growth_rate >= 0 ? '개선' : '감소';
+    const finExtra = fin.is_financial && fin.financial_details?.net_interest_income
+      ? ` 순이자손익은 ${fmtKRW(fin.financial_details.net_interest_income)}${fin.financial_details.net_fee_income ? `, 순수수료손익은 ${fmtKRW(fin.financial_details.net_fee_income)}` : ''}입니다.`
+      : '';
     analysis = {
-      headline: `${comp.corp_name} FY${actualYear} 매출 ${fmtKRW(fin.revenue.current)}(${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%), 영업이익 ${fmtKRW(fin.operating_profit.current)}`,
-      summary: `${comp.corp_name}의 FY${actualYear} ${fin.fs_div === 'CFS' ? '연결' : '개별'} 기준 매출액은 전기 ${fmtKRW(fin.revenue.prior)}에서 ${fmtKRW(fin.revenue.current)}으로 ${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}% ${revDir}했습니다. 영업이익은 ${fmtKRW(fin.operating_profit.current)}(${fin.operating_profit.growth_rate > 0 ? '+' : ''}${fin.operating_profit.growth_rate}%)으로 ${opDir}되었으며, 영업이익률은 ${fin.operating_margin.current}%입니다.`,
+      headline: `${comp.corp_name} FY${actualYear} ${revLabel} ${fmtKRW(fin.revenue.current)}(${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%), 영업이익 ${fmtKRW(fin.operating_profit.current)}`,
+      summary: `${comp.corp_name}의 FY${actualYear} ${fin.fs_div === 'CFS' ? '연결' : '개별'} 기준 ${revLabel}은 전기 ${fmtKRW(fin.revenue.prior)}에서 ${fmtKRW(fin.revenue.current)}으로 ${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}% ${revDir}했습니다. 영업이익은 ${fmtKRW(fin.operating_profit.current)}(${fin.operating_profit.growth_rate > 0 ? '+' : ''}${fin.operating_profit.growth_rate}%)으로 ${opDir}되었으며, 영업이익률은 ${fin.operating_margin.current}%입니다.${finExtra}`,
       reasons: [
-        `DART 확정 ${fin.fs_div === 'CFS' ? '연결' : '개별'} 손익계산서 기준 매출액 ${fmtKRW(fin.revenue.current)} (${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%) 기록`,
+        `DART 확정 ${fin.fs_div === 'CFS' ? '연결' : '개별'} 손익계산서 기준 ${revLabel} ${fmtKRW(fin.revenue.current)} (${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%) 기록`,
+        ...(fin.is_financial && fin.financial_details?.net_interest_income
+          ? [`금융업 손익 기준 순이자손익 ${fmtKRW(fin.financial_details.net_interest_income)}${fin.financial_details.net_fee_income ? ` · 순수수료손익 ${fmtKRW(fin.financial_details.net_fee_income)}` : ''} 달성`]
+          : []),
         `영업이익 ${fmtKRW(fin.operating_profit.current)} 달성 및 영업이익률 ${fin.operating_margin.current}% (전기 대비 ${fin.operating_margin.diff_pp > 0 ? '+' : ''}${fin.operating_margin.diff_pp}%p)`
       ],
       segment_analysis: [
