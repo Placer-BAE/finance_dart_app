@@ -161,96 +161,142 @@ export const SANKEY_DATA = {
   }
 };
 
-// Fallback dynamic generator for companies without custom detailed breakdown
+// Get verified company Sankey breakdown first, then derive honest totals from live OpenDART data
 export function getCompanySankeyData(company, liveData) {
+  const code = company ? (company.code || company.stock_code) : (liveData?.company?.stock_code || '005930');
+  if (SANKEY_DATA[code]) return SANKEY_DATA[code];
+
   if (liveData && liveData.financials) {
     const fin = liveData.financials;
-    const name = liveData.company.corp_name;
-    const code = liveData.company.stock_code;
-    const isJo = fin.revenue.current >= 1e12;
+    const name = liveData.company?.corp_name || company?.name || '기업';
+    const revLabel = fin.revenue_label || '매출액';
+    const isJo = Math.abs(fin.revenue.current) >= 1e12;
     const scale = isJo ? 1e12 : 1e8;
     const unit = isJo ? '조원' : '억원';
 
-    const rev = parseFloat((fin.revenue.current / scale).toFixed(1));
+    const rev = Math.max(0.1, parseFloat((fin.revenue.current / scale).toFixed(1)));
     const op = parseFloat((fin.operating_profit.current / scale).toFixed(1));
     const np = parseFloat((fin.net_profit.current / scale).toFixed(1));
+    const opAbs = Math.max(0.1, Math.abs(op));
+    const tax = parseFloat(Math.max(0.05, Math.abs(op - np)).toFixed(1));
 
-    // Sensible financial ratios
-    const grossProfit = parseFloat((rev * 0.45).toFixed(1));
-    const costOfRev = parseFloat((rev - grossProfit).toFixed(1));
-    const opExp = parseFloat(Math.max(0.1, grossProfit - op).toFixed(1));
-    const tax = parseFloat(Math.max(0.05, op - np).toFixed(1));
+    // 금융지주·은행 전용 회계 구조 (이자수익 + 순수수료손익 -> 이자비용 / 순이자·수수료이익 -> 영업이익 / 판관비·충당금 -> 당기순이익)
+    if (fin.is_financial && fin.financial_details) {
+      const intInc = parseFloat(((fin.financial_details.interest_income || fin.revenue.current) / scale).toFixed(1));
+      const intExp = parseFloat((Math.abs(fin.financial_details.interest_expense || 0) / scale).toFixed(1));
+      const netInt = parseFloat(((fin.financial_details.net_interest_income || Math.max(0.1, intInc - intExp)) / scale).toFixed(1));
+      const netFee = parseFloat((Math.max(0, fin.financial_details.net_fee_income || 0) / scale).toFixed(1));
+
+      const totalInflow = parseFloat(Math.max(0.1, intInc + netFee).toFixed(1));
+      const netOperatingRev = parseFloat(Math.max(opAbs + 0.1, netInt + netFee).toFixed(1));
+      const costOfFunding = intExp > 0 ? intExp : parseFloat(Math.max(0.1, totalInflow - netOperatingRev).toFixed(1));
+      const sgnaAndProv = parseFloat(Math.max(0.1, netOperatingRev - opAbs).toFixed(1));
+
+      const segments = [
+        {
+          name: '이자수익',
+          val: Math.max(0.1, intInc),
+          growth: `${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%`,
+          color: '#3B82F6',
+          desc: '대출채권·유가증권 등에서 발생한 금융 이자수익'
+        }
+      ];
+      if (netFee > 0) {
+        segments.push({
+          name: '순수수료손익',
+          val: netFee,
+          growth: '비이자 핵심',
+          color: '#8B5CF6',
+          desc: '신용카드·신탁·증권·IB 등 수수료 순수익'
+        });
+      }
+
+      return {
+        company: name,
+        code: code || '000000',
+        period: `FY${liveData.year} 사업보고서 확정 (금융업)`,
+        unit: unit,
+        isFinancial: true,
+        labels: {
+          rev: '총 영업수익 (이자+수수료)',
+          gross: '순이자·수수료이익',
+          cost: '이자비용 (Interest Expense)',
+          exp: '판관비·충당금·기타'
+        },
+        revenue: totalInflow,
+        revGrowth: `${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%`,
+        grossProfit: netOperatingRev,
+        grossMargin: `${((netOperatingRev / totalInflow) * 100).toFixed(1)}%`,
+        costOfRevenue: costOfFunding,
+        costPercent: `${((costOfFunding / totalInflow) * 100).toFixed(1)}%`,
+        operatingProfit: opAbs,
+        opMargin: `${fin.operating_margin.current}%`,
+        opGrowth: `${fin.operating_profit.growth_rate > 0 ? '+' : ''}${fin.operating_profit.growth_rate}%`,
+        operatingExpenses: sgnaAndProv,
+        netProfit: Math.max(0.1, Math.abs(np)),
+        netMargin: `${((np / totalInflow) * 100).toFixed(1)}%`,
+        taxAndOther: tax,
+        segments,
+        expenses: [
+          {
+            name: '판관비·대손충당금·기타비용',
+            val: sgnaAndProv,
+            pct: `${((sgnaAndProv / totalInflow) * 100).toFixed(1)}%`,
+            color: '#EF4444',
+            desc: '인건비·일반관리비, 대손충당금 전입액 및 기타영업비용'
+          }
+        ]
+      };
+    }
+
+    const totalCost = Math.max(0.1, parseFloat(Math.abs(rev - op).toFixed(1)));
+    // OpenDART fnlttSinglAcnt.json provides total revenue, operating profit, and net profit only
+    const grossProfit = rev;
+    const costOfRev = 0.01;
+    const opExp = totalCost;
+    const costPct = rev > 0 ? `${((totalCost / rev) * 100).toFixed(1)}%` : '-';
 
     return {
       company: name,
       code: code || '000000',
       period: `FY${liveData.year} 사업보고서 확정`,
       unit: unit,
+      isSummaryOnly: true,
       revenue: rev,
       revGrowth: `${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%`,
       grossProfit: grossProfit,
-      grossMargin: `${((grossProfit / rev) * 100).toFixed(1)}%`,
+      grossMargin: '100%',
       costOfRevenue: costOfRev,
-      costPercent: `${((costOfRev / rev) * 100).toFixed(1)}%`,
-      operatingProfit: op,
+      costPercent: '-',
+      operatingProfit: opAbs,
       opMargin: `${fin.operating_margin.current}%`,
       opGrowth: `${fin.operating_profit.growth_rate > 0 ? '+' : ''}${fin.operating_profit.growth_rate}%`,
       operatingExpenses: opExp,
-      netProfit: np,
-      netMargin: `${((np / rev) * 100).toFixed(1)}%`,
+      netProfit: Math.max(0.1, Math.abs(np)),
+      netMargin: rev > 0 ? `${((np / rev) * 100).toFixed(1)}%` : '-',
       taxAndOther: tax,
       segments: [
-        { name: `${name} 핵심 플랫폼/제품`, val: parseFloat((rev * 0.62).toFixed(1)), growth: `${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%`, color: '#3B82F6', desc: '주력 사업 및 핵심 서비스 매출' },
-        { name: `${name} 신규/성장 사업부`, val: parseFloat((rev * 0.26).toFixed(1)), growth: '+12.5%', color: '#8B5CF6', desc: '신사업 및 글로벌 확장 매출' },
-        { name: '기타 및 부대 수익', val: parseFloat((rev * 0.12).toFixed(1)), growth: '+4.0%', color: '#10B981', desc: '라이선스 및 기타 수수료' }
+        {
+          name: `${name} 전사 ${revLabel}`,
+          val: rev,
+          growth: `${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%`,
+          color: '#3B82F6',
+          desc: 'OpenDART 주요계정 API는 전사 합계 기준 제공 (세부 사업부문 매출은 사업보고서 주석 참조)'
+        }
       ],
       expenses: [
-        { name: '연구개발비 (R&D)', val: parseFloat((opExp * 0.52).toFixed(1)), pct: '52%', color: '#EF4444', desc: '기술 고도화 및 플랫폼 R&D' },
-        { name: '판매/마케팅비 (S&M)', val: parseFloat((opExp * 0.28).toFixed(1)), pct: '28%', color: '#F87171', desc: '영업 및 프로모션' },
-        { name: '일반관리비 (G&A)', val: parseFloat((opExp * 0.20).toFixed(1)), pct: '20%', color: '#FCA5A5', desc: '공통 운영 경비' }
+        {
+          name: '총 영업비용 (원가·판관비 합계)',
+          val: opExp,
+          pct: costPct,
+          color: '#EF4444',
+          desc: `전사 ${revLabel}에서 영업이익을 차감한 총 영업비용`
+        }
       ]
     };
   }
 
-  const code = company ? (company.code || company.stock_code) : '005930';
-  if (SANKEY_DATA[code]) return SANKEY_DATA[code];
-
-  // Auto-generate realistic DART income statement flow from company props
-  const name = company?.name || '기업';
-  const rev = company?.rev || '+10.0%';
-  const op = company?.op || '+15.0%';
-  const mg = company?.mg || '8.5%';
-
-  // Estimate in 1조 scale
-  return {
-    company: name,
-    code: code || '000000',
-    period: 'FY2025 연결 결산',
-    unit: '조원',
-    revenue: 42.5,
-    revGrowth: rev,
-    grossProfit: 14.8,
-    grossMargin: '34.8%',
-    costOfRevenue: 27.7,
-    costPercent: '65.2%',
-    operatingProfit: 4.2,
-    opMargin: mg,
-    opGrowth: op,
-    operatingExpenses: 10.6,
-    netProfit: 3.1,
-    netMargin: '7.3%',
-    taxAndOther: 1.1,
-    segments: [
-      { name: `${name} 핵심 주력 사업`, val: 26.5, growth: '+12.4%', color: '#3B82F6', desc: '주력 제품군 및 서비스 매출' },
-      { name: `${name} 신성장 사업부문`, val: 11.2, growth: '+18.1%', color: '#8B5CF6', desc: '해외 수출 및 신규 거래선 확대' },
-      { name: '기타/용역 매출', val: 4.8, growth: '+2.1%', color: '#10B981', desc: '부대 사업 및 라이선스 수수료' }
-    ],
-    expenses: [
-      { name: '연구개발비 (R&D)', val: 4.8, pct: '11.3%', color: '#EF4444', desc: '기술 고도화 및 품질 개선 투자' },
-      { name: '판매/마케팅비 (S&M)', val: 3.5, pct: '8.2%', color: '#F87171', desc: '국내외 영업망 및 마케팅' },
-      { name: '일반관리비 (G&A)', val: 2.3, pct: '5.4%', color: '#FCA5A5', desc: '인건비 및 공통 경비' }
-    ]
-  };
+  return null;
 }
 
 export default function IncomeStatementSankey({ company, liveData }) {
@@ -258,6 +304,13 @@ export default function IncomeStatementSankey({ company, liveData }) {
   const [viewMode, setViewMode] = useState('amount'); // 'amount' or 'percent'
 
   const data = getCompanySankeyData(company, liveData);
+  if (!data) {
+    return (
+      <div style={{ background: '#FFFFFF', border: '1px solid #E3E7EC', borderRadius: '20px', padding: '28px', color: '#4A5563', fontSize: '14px' }}>
+        {company?.name || '기업'}의 확정 손익계산서 흐름 데이터를 불러오는 중입니다...
+      </div>
+    );
+  }
 
   // SVG Geometry Settings
   const width = 1000;
@@ -568,7 +621,7 @@ export default function IncomeStatementSankey({ company, liveData }) {
               fill="#0F172A"
             />
             <text x={X_REV + barWidth / 2} y={revY - 32} textAnchor="middle" fontSize="14" fontWeight="800" fill="#0F172A">
-              매출액 (Revenue)
+              {data.labels?.rev || '매출액 (Revenue)'}
             </text>
             <text x={X_REV + barWidth / 2} y={revY - 14} textAnchor="middle" fontSize="16" fontWeight="900" fill="#2563EB">
               {fmtVal(totalRev)} <tspan fontSize="12" fontWeight="700" fill="#10B981">({data.revGrowth})</tspan>
@@ -586,7 +639,7 @@ export default function IncomeStatementSankey({ company, liveData }) {
               fill="#10B981"
             />
             <text x={X_GROSS_COST + barWidth / 2} y={grossY - 32} textAnchor="middle" fontSize="13" fontWeight="700" fill="#065F46">
-              매출총이익 (Gross Profit)
+              {data.labels?.gross || '매출총이익 (Gross Profit)'}
             </text>
             <text x={X_GROSS_COST + barWidth / 2} y={grossY - 14} textAnchor="middle" fontSize="15" fontWeight="800" fill="#047857">
               {fmtVal(data.grossProfit)} <tspan fontSize="11" fontWeight="600" fill="#4B5563">({data.grossMargin})</tspan>
@@ -604,7 +657,7 @@ export default function IncomeStatementSankey({ company, liveData }) {
               fill="#F87171"
             />
             <text x={X_GROSS_COST + barWidth + 8} y={costY + 16} fontSize="13" fontWeight="700" fill="#991B1B">
-              매출원가 (Cost of Revenue)
+              {data.labels?.cost || '매출원가 (Cost of Revenue)'}
             </text>
             <text x={X_GROSS_COST + barWidth + 8} y={costY + 34} fontSize="14" fontWeight="800" fill="#DC2626">
               -{fmtVal(data.costOfRevenue)} <tspan fontSize="11" fontWeight="600" fill="#6B7380">({data.costPercent})</tspan>
@@ -640,7 +693,7 @@ export default function IncomeStatementSankey({ company, liveData }) {
               fill="#EF4444"
             />
             <text x={X_OP_EXP + barWidth / 2} y={opExpY + opExpH + 20} textAnchor="middle" fontSize="12" fontWeight="700" fill="#991B1B">
-              판관비 ({fmtVal(data.operatingExpenses)})
+              {data.labels?.exp || '판관비'} ({fmtVal(data.operatingExpenses)})
             </text>
           </g>
 

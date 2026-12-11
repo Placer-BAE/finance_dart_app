@@ -88,9 +88,10 @@ async function fetchDartFinancials(apiKey, corpCode, year) {
       operating_margin: { current: 0.0, prior: 0.0, diff_pp: 0.0 }
     };
 
-    // 금융업(은행·금융지주·보험) 전용 수익 계정 후보
+    // 금융업(은행·금융지주·보험) 전용 수익·비용 계정 후보
     const finAccounts = {
       interest_income: { current: 0, prior: 0 },
+      interest_expense: { current: 0, prior: 0 },
       net_interest: { current: 0, prior: 0 },
       net_fee: { current: 0, prior: 0 },
       insurance_income: { current: 0, prior: 0 }
@@ -107,6 +108,9 @@ async function fetchDartFinancials(apiKey, corpCode, year) {
       } else if (nm === '이자수익' && finAccounts.interest_income.current === 0) {
         finAccounts.interest_income.current = thstrm;
         finAccounts.interest_income.prior = frmtrm;
+      } else if (nm === '이자비용' && finAccounts.interest_expense.current === 0) {
+        finAccounts.interest_expense.current = thstrm;
+        finAccounts.interest_expense.prior = frmtrm;
       } else if (nm.includes('순이자손익') && finAccounts.net_interest.current === 0) {
         finAccounts.net_interest.current = thstrm;
         finAccounts.net_interest.prior = frmtrm;
@@ -147,6 +151,8 @@ async function fetchDartFinancials(apiKey, corpCode, year) {
 
     if (result.is_financial) {
       result.financial_details = {
+        interest_income: finAccounts.interest_income.current,
+        interest_expense: finAccounts.interest_expense.current,
         net_interest_income: finAccounts.net_interest.current,
         net_fee_income: finAccounts.net_fee.current
       };
