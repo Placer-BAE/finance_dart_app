@@ -4,9 +4,10 @@ import MainView from './components/proto/MainView';
 import BriefingView from './components/proto/BriefingView';
 import TimelineView from './components/proto/TimelineView';
 import AnalysisView from './components/proto/AnalysisView';
+import TeamView from './components/proto/TeamView';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('main'); // 'main', 'briefing', 'timeline', 'analysis'
+  const [activeTab, setActiveTab] = useState('main'); // 'main', 'briefing', 'timeline', 'analysis', 'team'
   const [selectedCompany, setSelectedCompany] = useState({
     name: '삼성전자',
     code: '005930',
@@ -20,6 +21,7 @@ export default function App() {
       const hash = window.location.hash.replace('#', '');
       if (hash === 'timeline' || hash === 'Timeline') setActiveTab('timeline');
       else if (hash === 'analysis' || hash === 'Analysis') setActiveTab('analysis');
+      else if (hash === 'team' || hash === 'Team') setActiveTab('team');
       else if (hash === 'briefing' || hash === 'Briefing') setActiveTab('briefing');
       else if (hash === 'main' || hash === 'Main' || !hash) setActiveTab('main');
     };
@@ -51,7 +53,14 @@ export default function App() {
 
       {/* Screen Views */}
       {activeTab === 'main' && (
-        <MainView onSelectCompany={handleSelectCompany} />
+        <MainView
+          onSelectCompany={handleSelectCompany}
+          onGoTeam={() => {
+            setActiveTab('team');
+            window.location.hash = 'team';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
       )}
 
       {activeTab === 'briefing' && (
@@ -69,6 +78,16 @@ export default function App() {
 
       {activeTab === 'analysis' && (
         <AnalysisView onGoBriefing={handleSelectCompany} />
+      )}
+
+      {activeTab === 'team' && (
+        <TeamView
+          onBack={() => {
+            setActiveTab('main');
+            window.location.hash = 'main';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
       )}
     </div>
   );

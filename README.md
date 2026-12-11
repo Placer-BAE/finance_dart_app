@@ -1,142 +1,95 @@
-# 📊 DART 기업 실적 변화 브리핑 AI (Bloomberg Terminal Style RAG)
+# DART 공시 기반 기업 실적 변화 브리핑 서비스
 
-[![Vercel Deployment](https://img.shields.io/badge/Vercel-Deployed-black?style=for-the-badge&logo=vercel)](https://financedartapp.vercel.app)
-[![React](https://img.shields.io/badge/React_18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev)
-[![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com)
-[![Supabase](https://img.shields.io/badge/Supabase_pgvector-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
-[![Gemini](https://img.shields.io/badge/Google_Gemini-8E75C2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://deepmind.google/technologies/gemini/)
-
-> **라이브 서비스 URL**: [https://financedartapp.vercel.app](https://financedartapp.vercel.app)  
-> **금융감독원 전자공시(DART)** 사업보고서의 확정 재무제표와 `이사의 경영진단 및 분석의견(MD&A)` 원문을 결합하여, **산술 계산 오차(Math Hallucination) 0%**와 **100% 공시 출처 추적성**을 보장하는 블룸버그 터미널 스타일의 차세대 금융 AI 브리핑 시스템입니다.
+금융감독원 전자공시시스템(OpenDART)의 확정 재무제표와 사업보고서 원문(MD&A)을 결합해, **수치 환각 없이** 국내 상장사의 실적 변화 원인과 손익 흐름을 한눈에 제공하는 풀스택 웹 서비스입니다.
 
 ---
 
-## 🎯 1. 서비스 핵심 가치 및 차별점
+## 1. 주요 배포 주소
 
-일반 생성형 AI(ChatGPT 등)는 기업 실적 질문 시 **수치 사칙연산 오류(Math Hallucination)**와 **출처 불분명한 웹 루머 인용**이라는 치명적 한계를 갖습니다. 본 시스템은 이를 해결하기 위해 **2-Track 하이브리드 아키텍처**를 구축했습니다.
-
-1. **정량 수치 (산술 환각 0% 원칙)**:
-   - LLM에게 수치 사칙연산을 위임하지 않고, **독립 회계 알고리즘**이 매출액·영업이익의 YoY 증감률(%), 영업이익률(OPM %), 마진 스프레드(%p), 흑자/적자전환 여부를 사전 확정 계산합니다.
-2. **정성 분석 (100% DART MD&A 원문 인용)**:
-   - 이사회와 경영진이 직접 작성한 `제2부 II. 이사의 경영진단 및 분석의견(MD&A)` 부문별 실적 원문을 벡터 검색(pgvector)하여 **금융감독원 고유 접수번호(rcpNo) 및 공식 뷰어 링크와 함께 인용**합니다.
-3. **Bloomberg Terminal Dark UI**:
-   - `#08090d` 딥 다크 배경, 앰버 액센트, 고대비 모노스페이스 타이포그래피, 실시간 시황 스트리밍 티커 바(KOSPI, S&P 500, USD/KRW 등)를 적용한 고품격 금융 인터페이스를 제공합니다.
+| 항목 | 주소 | 설명 |
+| :--- | :--- | :--- |
+| **서비스 웹 주소** | https://financedartapp.vercel.app | 배포된 React + Vite 실적 브리핑 대시보드 |
+| **팀 페이지** | https://financedartapp.vercel.app/#team | 팀 소개 · 5인 역할 분담 · 프로젝트 링크 안내 |
+| **Swagger UI 주소** | https://finance-dart-app.onrender.com/docs | 배포된 FastAPI 백엔드 API 명세 및 실시간 테스트 |
+| **GitHub 저장소** | https://github.com/Placer-BAE/finance_dart_app | 소스 코드 · 실행 방법 · 모델·프롬프트·검증 기록 |
 
 ---
 
-## 🏗️ 2. 시스템 아키텍처 및 파이프라인
+## 2. 아키텍처 및 실행 환경
 
-```
-[OpenDART 공시 시스템]
+```text
+[브라우저]
+   ├──> Vercel (React + Vite SPA · vercel.json)
+   │       └──> Vercel Serverless API (/api/live/briefing · Seoul icn1 리전)
+   │               ├──> OpenDART API (fnlttSinglAcnt.json · list.json)
+   │               └──> Google Gemini API (미설정/장애 시 원문 기반 생성기 폴백)
    │
-   ├─ [정형: 단일회사 주요계정 API] ──> [재무제표 ETL] ──> [결정론적 회계 엔진 (Math 0% 환각)] ──────┐
-   │                                                                                                    │
-   └─ [비정형: 사업보고서 원문 XML]   ──> [MD&A 추출/청킹] ──> [pgvector 임베딩 검색] ──> [Grounded LLM Prompt]
-                                                                                                        │
-[블룸버그 터미널 스타일 React 웹 UI] <── [FastAPI API / Standalone Engine Fallback] <──────────────────┘
+   └──> Render (FastAPI · Python 3.11 · /docs Swagger UI)
+           ├──> OpenDART Fetcher & Deterministic Calculator (financial_calc.py)
+           ├──> RAG Service (Supabase pgvector → 인메모리 Jaccard 폴백)
+           └──> LLM Client (Gemini → OpenAI → 원문 기반 생성기 폴백)
 ```
 
-- **Fault Tolerance (무중단 회복탄력성)**: 백엔드 클라우드 슬립(Cold Start) 시에도 사용자 대기 시간을 없애기 위해 프론트엔드 내장 DART 캐시 엔진(Client-side Fallback)이 0.1초 만에 구동됩니다.
+### 핵심 설계 원칙 (시나리오 & 비기능적 요구사항)
+- **신뢰성 · 무환각 (Accuracy)**: 산술 계산(YoY 증감률, 영업이익률 `%p`)은 LLM에 맡기지 않고 코드로 확정 계산하며, 공시 근거가 없으면 `직접 원인 미확인`, 투자 추천 질문은 `답변하지 않음`으로 차단합니다.
+- **안정성 · 가용성 (Availability)**: DB(`Supabase` → `인메모리`), LLM(`Gemini` → `OpenAI` → `원문 기반 생성기`), 프론트(`정적 검증 데이터` → `실시간 API`) 3중 폴백 체인을 적용했습니다.
+- **성능 최적화 (Performance)**: Render 무료 플랜 Cold Start와 미국 리전 OpenDART 10초 타임아웃 문제를 해결하기 위해, 실시간 조회 API를 **Vercel Serverless 서울 리전(`icn1`) + `Promise.all` 병렬 호출 + `AbortSignal.timeout` + Edge 캐싱(`s-maxage=3600`)**으로 최적화했습니다.
+- **보안 (Security)**: API 키는 `.env` 및 플랫폼 환경변수로 격리하고, 백엔드 CORS는 `ALLOWED_ORIGINS` 환경변수 기반으로 제어합니다.
 
 ---
 
-## 🌟 3. FY 2025 DART 공식 사업보고서 기준 RAG 라이브 데모
+## 3. 로컬 실행 방법
 
-금융감독원 DART에 공시된 **2025년 사업연도 결산 연결 사업보고서 공식 확정치(Official Audited Filings)**를 바탕으로 3개 대표 기업의 라이브 브리핑을 제공합니다.
-
-### 1) 삼성전자 (005930) — FY 2025 vs FY 2024
-* **공식 실적**: 연결 매출 **333조 6,053억 원**(+10.88%), 영업이익 **43조 6,011억 원**(+33.23%), OPM **13.07%**
-* **공시 핵심 근거**: DS(반도체) 부문 고부가가치 HBM 및 서버용 메모리 판가 상승, 역대 최대 연간 매출 경신
-* **DART 출처**: 삼성전자 제57기 사업보고서 / 접수번호 `20260317000912` / [공시 원문 바로가기](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000912)
-
-### 2) 현대자동차 (005380) — FY 2025 vs FY 2024
-* **공식 실적**: 연결 매출 **186조 2,545억 원**(+6.3%), 영업이익 **11조 4,679억 원**, OPM **6.16%**
-* **공시 핵심 근거**: 북미 및 글로벌 시장 중심의 하이브리드(HEV) 등 친환경차 판매 호조로 사상 최대 연간 매출 달성
-* **DART 출처**: 현대자동차 제58기 사업보고서 / 접수번호 `20260318000782` / [공시 원문 바로가기](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318000782)
-
-### 3) SK하이닉스 (000660) — FY 2025 vs FY 2024
-* **공식 실적**: 연결 매출 **97조 1,467억 원**(+46.8%), 영업이익 **47조 2,063억 원**(+101.2%), OPM **48.59%**
-* **공시 핵심 근거**: AI 데이터센터 향 HBM 공급 독점적 지위 유지 및 고용량 eSSD 낸드 수요 폭증으로 사상 최대 실적 경신
-* **DART 출처**: SK하이닉스 2025년 사업보고서 / 접수번호 `20260319001140` / [공시 원문 바로가기](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319001140)
-
----
-
-## 🛠️ 4. 기술 스택 (Tech Stack)
-
-| 구분 | 기술 스택 | 배포 환경 | 역할 및 주요 기능 |
-| :--- | :--- | :--- | :--- |
-| **Frontend** | React 18, Vite 5, Tailwind CSS, Lucide Icons | **Vercel** (`frontend/`) | • 블룸버그 터미널 다크 UI & 실시간 스트리밍 시황 티커<br>• DART 고유 접수번호 기반 공시 원문 인용 카드<br>• 클라이언트 사이드 RAG Fallback 캐시 엔진 |
-| **Backend** | FastAPI, Python 3.11+, Pydantic, Uvicorn | **Render** (`backend/`) | • REST API 엔드포인트 (`/api/briefing`, `/api/companies`)<br>• 정밀 회계 지표 사전 연산기 (`financial_calc.py`)<br>• Gemini 1.5 Flash / GPT-4o 비동기 클라이언트 |
-| **Database** | PostgreSQL + **pgvector** | **Supabase** | • 1,536차원 벡터 테이블 및 코사인 유사도 RPC 함수<br>• DART MD&A 원문 청크 및 메타데이터 인덱싱 |
-| **Document** | Markdown, HTML, Headless PDF Engine | Workspace | • [팀 공유용 기획서 (team_project_proposal.md)](./team_project_proposal.md)<br>• A4 인쇄용 프로젝트 기술 보고서 |
-
----
-
-## 📂 5. 프로젝트 디렉토리 구조
-
-```
-finance-dart-app/
-├── frontend/                     # React 18 + Vite 프론트엔드
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── Navbar.jsx            # 실시간 시황 스트리밍 티커 바 (KOSPI, S&P500 등)
-│   │   │   ├── DemoPresets.jsx       # FY 2025 기준 3개사 원클릭 시연 프리셋 카드
-│   │   │   ├── CompanySelector.jsx   # 기업/사업연도/집중 질의 선택 폼
-│   │   │   ├── MetricsCard.jsx       # 정량 회계 지표(YoY %, OPM %p) 대시보드
-│   │   │   ├── AiBriefing.jsx        # LLM 생성 실적 총평 및 원인 분석 카드
-│   │   │   ├── SourceCitation.jsx    # DART 고유 접수번호(rcpNo) 원문 링크 카드
-│   │   │   └── AnalyticsPage.jsx     # 다차원 데이터 분석 대시보드
-│   │   ├── services/
-│   │   │   └── dartService.js        # DART 실사 데이터셋 및 Client RAG 엔진
-│   │   ├── App.jsx                   # 메인 애플리케이션 컴포넌트
-│   │   └── index.css                 # 블룸버그 터미널 금융 다크 테마 스타일
-│   ├── vercel.json                   # Vercel SPA 라우팅 및 프록시 설정
-│   └── package.json
-│
-├── backend/                      # FastAPI 백엔드
-│   ├── main.py                       # REST API 라우터
-│   ├── services/
-│   │   ├── financial_calc.py         # 회계 지표 결정론적 계산기
-│   │   ├── rag_service.py            # pgvector 벡터 검색 및 인메모리 검색기
-│   │   └── llm_client.py             # Gemini / OpenAI Grounded 브리핑 생성기
-│   ├── data/
-│   │   ├── dart_dataset.py           # DART 5개년 공시 청크 및 확정 재무제표
-│   │   ├── supabase_schema.sql       # Supabase pgvector DDL & RPC 함수
-│   │   └── seed_data.py              # 벡터 데이터베이스 시딩 스크립트
-│   ├── requirements.txt
-│   └── Dockerfile
-│
-├── team_project_proposal.md      # 팀원 공유용 프로젝트 기획서 및 로드맵
-└── README.md                     # 프로젝트 전체 매뉴얼
-```
-
----
-
-## 🚀 6. 로컬 실행 가이드
-
-### 1) 프론트엔드 실행 (React)
+### 프론트엔드 (React + Vite)
 ```bash
 cd frontend
 npm install
 npm run dev
+# 프로덕션 빌드 검증
+npm run build
 ```
-- 브라우저 접속: `http://localhost:5173` (또는 `http://localhost:3000`)
 
-### 2) 백엔드 실행 (FastAPI)
+### 백엔드 (FastAPI · Python 3.11)
 ```bash
+# 루트 디렉터리에서 실행
+cp backend/.env.example backend/.env
+# backend/.env에 OPENDART_API_KEY, GEMINI_API_KEY 등 설정
 pip install -r backend/requirements.txt
 uvicorn backend.main:app --reload --port 8000
+# Swagger UI: http://localhost:8000/docs
 ```
-- Swagger API 문서: `http://localhost:8000/docs`
 
 ---
 
-## 📋 7. 향후 기말 로드맵 (Roadmap)
+## 4. 사용 모델 · 프롬프트 설계 · 검증 기록
 
-자세한 팀 기획서 및 스프린트 계획은 [team_project_proposal.md](./team_project_proposal.md) 파일에서 확인하실 수 있습니다.
+### 사용 모델
+- **주 모델**: `gemini-2.0-flash` (`responseMimeType: "application/json"`, `temperature: 0.2`)
+- **폴백 체인**: Gemini API → OpenAI API(`backend/services/llm_client.py`) → DART 원문·수치 기반 결정론적 생성기
 
-1. **FastAPI 백엔드 Dockerizing**: Render/AWS 상시 호스팅을 통한 슬립(Cold Start) 지연 해결
-2. **OpenDART 일일 배치 크롤러**: 신규 공시 등록 시 자동 스크래핑·벡터화 파이프라인 완성
-3. **Recharts 시계열 인터랙티브 차트**: 5개년 매출/OPM 복합 차트 및 마우스 호버 툴팁 연동
-4. **피어 그룹(Peer Group) 비교 대시보드**: 삼성전자 vs SK하이닉스 등 동종 업계 간 수익성 스프레드 비교 뷰
-5. **멀티턴 대화형 금융 AI**: 이전 턴 맥락을 유지하며 꼬리 질문이 가능한 대화 에이전트 구축
+### 핵심 프롬프트 설계 원칙
+1. **역할 및 근거 제한**: *"제공된 DART 확정 재무제표와 사업보고서 공시 원문(Context)에만 근거하여 회사가 공식적으로 밝힌 이유를 명시하라. 숫자는 절대 변경하거나 지어내지 마라."*
+2. **고정 JSON 스키마 강제**: `headline`, `summary`, `reasons[]`, `segment_analysis[]`, `outlook` 키만 반환하도록 강제해 UI 파싱 오류를 방지합니다.
+
+### 실데이터 및 예외 처리 검증 기록
+
+| 검증 항목 | 대상 / 입력 | 검증 결과 |
+| :--- | :--- | :--- |
+| **일반 상장사 OpenDART 실시간 연동** | 카카오 (`035720` · FY2025) | `200 OK` · 매출 `8조 991억(+2.99%)`, 영업이익 `7,320억(+47.8%)`, 접수번호 `20260318001423` 확인 |
+| **금융지주사 예외 계정 자동 매핑** | 신한지주 (`055550` · FY2025) | `매출액` 계정 부재 → **`이자수익` `28.0조(-4.18%)`**, `이자비용` `16.3조`, `순이자손익` `11.7조`, `순수수료손익` `2.9조`, `영업이익` `7.0조(+8.74%)` 정상 파싱 및 금융업 전용 Sankey 분기 확인 |
+| **타임아웃 최적화 (전/후)** | 삼성전기 (`009150`), 기아 (`000270`) | 최적화 전: 미국 리전 순차 호출 시 10초 초과 `500` 오류 → 최적화 후(`icn1` + `Promise.all`): `200 OK` 정상 응답 |
+| **RAG 질의응답 검증 1 (정상 근거)** | *"매출이 왜 늘었어?"* | `근거 확인 · 자동 검증` 배지 + 사업보고서 MD&A 원문 인용 문장 출력 |
+| **RAG 질의응답 검증 2 (근거 부재)** | *"영업이익률이 왜 올랐어?"* | 억지 추론 대신 `근거 미확인` 배지 + 검토 범위 안내 |
+| **RAG 질의응답 검증 3 (가드레일)** | *"내년에도 실적이 오를까?"* / 타사 질문 | `답변하지 않음` / `범위 밖 질문` 배지로 사전 차단 |
+
+---
+
+## 5. 팀원 및 역할 분담 (5인)
+
+| 팀원 | 역할 | 주요 담당 업무 |
+| :---: | :--- | :--- |
+| **팀원 1** *(이름 입력)* | PM · 기획 & 시나리오 설계 | 문제 정의·시장·SWOT, Basic/Alternative Flow 시나리오 총괄, 발표·시연 |
+| **팀원 2** *(이름 입력)* | 아키텍처 · 실행환경 & NFR | Vercel/Render 풀스택 구성, `icn1` 성능 최적화, CORS·환경변수 보안, 폴백 검증 |
+| **팀원 3** *(이름 입력)* | 데이터 · OpenDART 파이프라인 | 4,021개 상장사 인덱스, OpenDART 재무·원문 파싱, 금융지주 예외 계정 매핑 |
+| **팀원 4** *(이름 입력)* | AI · RAG · 프롬프트 & 검증 | RAG 검색(`pgvector`/인메모리), JSON 강제 프롬프트, 가드레일·질의응답 3건 검증 |
+| **팀원 5** *(이름 입력)* | 프론트엔드 · UI/UX & 시각화 | React 대시보드, 순수 SVG Sankey(일반/금융 분기), 로딩·오류·빈 결과 UX 정돈 |

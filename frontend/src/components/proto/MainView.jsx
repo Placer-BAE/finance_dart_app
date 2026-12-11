@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import listedCompanies from '../../data/listedCompanies.json';
 
-export default function MainView({ onSelectCompany }) {
+export default function MainView({ onSelectCompany, onGoTeam }) {
   const [q, setQ] = useState('');
   const [market, setMarket] = useState('kospi'); // 'kospi' or 'kosdaq'
   const [sort, setSort] = useState('recent'); // 'recent', 'popular', 'rank'
@@ -419,9 +419,20 @@ export default function MainView({ onSelectCompany }) {
       </main>
 
       <footer style={{ borderTop: '1px solid #E3E7EC', background: '#FFFFFF' }}>
-        <p style={{ maxWidth: '1240px', margin: '0 auto', padding: '20px 24px', fontSize: '13px', color: '#4A5563', lineHeight: 1.6 }}>
-          투자 판단을 위한 권유가 아닙니다. 수치는 공개된 실적 발표 기준으로 정리했으며, 실제 서비스에서는 OpenDART 원천 데이터로 대체합니다. ‘약’ 표시는 근사치입니다.
-        </p>
+        <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '20px 24px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+          <p style={{ margin: 0, fontSize: '13px', color: '#4A5563', lineHeight: 1.6 }}>
+            투자 판단을 위한 권유가 아닙니다. 수치는 금융감독원 전자공시(DART) 사업보고서 확정 기준이며, ‘약’ 표시는 근사치입니다.
+          </p>
+          {onGoTeam && (
+            <button
+              type="button"
+              onClick={onGoTeam}
+              style={{ border: '1px solid #D5DBE1', background: '#F8FAFC', color: '#26303C', borderRadius: '8px', padding: '6px 12px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
+            >
+              팀 소개 · 프로젝트 링크
+            </button>
+          )}
+        </div>
       </footer>
     </div>
   );
