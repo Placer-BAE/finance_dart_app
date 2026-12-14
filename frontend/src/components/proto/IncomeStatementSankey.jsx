@@ -404,14 +404,14 @@ export default function IncomeStatementSankey({ company, liveData }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '13px', fontWeight: 700, padding: '3px 10px', borderRadius: '6px', background: '#0C1622', color: '#34E0C8' }}>
-              App Economy Insights 스타일
+              Sankey Flow
             </span>
             <span style={{ fontSize: '13px', color: '#6B7380' }}>
               {data.period} · {data.company} ({data.code})
             </span>
           </div>
           <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: '#10161E', letterSpacing: '-0.02em' }}>
-            {data.company} 손익계산서 현금흐름도 (Sankey Flow)
+            {data.company} 손익계산서 현금흐름도
           </h2>
           <p style={{ margin: 0, fontSize: '13px', color: '#4A5563' }}>
             매출의 사업부문별 유입에서부터 매출원가, 판관비(R&D·마케팅) 지출을 거쳐 최종 당기순이익에 이르는 손익 구조를 한눈에 파악합니다.
