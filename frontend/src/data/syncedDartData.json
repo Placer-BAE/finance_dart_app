@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-14 16:33 KST",
-  "updated_mmdd": 1214,
+  "updated_at": "2026-12-15 00:14 KST",
+  "updated_mmdd": 1215,
   "source": "OpenDART Daily Batch Sync (GitHub Actions)",
   "total_synced": 20,
   "companies": {
@@ -46,6 +46,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 279604799000000,
+          "operating_profit": 51633856000000,
+          "net_profit": 39907450000000,
+          "operating_margin": 18.47,
+          "rev_growth": 18.07,
+          "margin_diff": 3.27
+        },
+        {
+          "year": 2022,
+          "revenue": 302231360000000,
+          "operating_profit": 43376630000000,
+          "net_profit": 55654077000000,
+          "operating_margin": 14.35,
+          "rev_growth": 8.09,
+          "margin_diff": -4.12
+        },
+        {
+          "year": 2023,
+          "revenue": 258935494000000,
+          "operating_profit": 6566976000000,
+          "net_profit": 15487100000000,
+          "operating_margin": 2.54,
+          "rev_growth": -14.33,
+          "margin_diff": -11.81
+        },
+        {
+          "year": 2024,
+          "revenue": 300870903000000,
+          "operating_profit": 32725961000000,
+          "net_profit": 34451351000000,
+          "operating_margin": 10.88,
+          "rev_growth": 16.2,
+          "margin_diff": 8.34
+        },
+        {
+          "year": 2025,
+          "revenue": 333605938000000,
+          "operating_profit": 43601051000000,
+          "net_profit": 45206805000000,
+          "operating_margin": 13.07,
+          "rev_growth": 10.88,
+          "margin_diff": 2.19
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260310002820",
         "report_nm": "사업보고서 (2025.12)",
@@ -94,6 +141,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 42997792000000,
+          "operating_profit": 12410340000000,
+          "net_profit": 9616188000000,
+          "operating_margin": 28.86,
+          "rev_growth": 34.79,
+          "margin_diff": 13.15
+        },
+        {
+          "year": 2022,
+          "revenue": 44621568000000,
+          "operating_profit": 6809417000000,
+          "net_profit": 2241669000000,
+          "operating_margin": 15.26,
+          "rev_growth": 3.78,
+          "margin_diff": -13.6
+        },
+        {
+          "year": 2023,
+          "revenue": 32765719000000,
+          "operating_profit": -7730313000000,
+          "net_profit": -9137547000000,
+          "operating_margin": -23.59,
+          "rev_growth": -26.57,
+          "margin_diff": -38.85
+        },
+        {
+          "year": 2024,
+          "revenue": 66192960000000,
+          "operating_profit": 23467319000000,
+          "net_profit": 19796902000000,
+          "operating_margin": 35.45,
+          "rev_growth": 102.02,
+          "margin_diff": 59.04
+        },
+        {
+          "year": 2025,
+          "revenue": 97146675000000,
+          "operating_profit": 47206319000000,
+          "net_profit": 42947902000000,
+          "operating_margin": 48.59,
+          "rev_growth": 46.76,
+          "margin_diff": 13.14
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260317000635",
         "report_nm": "사업보고서 (2025.12)",
@@ -142,6 +236,35 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2023,
+          "revenue": 2008116000000,
+          "operating_profit": -2333631000000,
+          "net_profit": -1314834000000,
+          "operating_margin": -116.21,
+          "rev_growth": null,
+          "margin_diff": null
+        },
+        {
+          "year": 2024,
+          "revenue": 1649858000000,
+          "operating_profit": 3920647000000,
+          "net_profit": 3650515000000,
+          "operating_margin": 237.64,
+          "rev_growth": -17.84,
+          "margin_diff": 353.85
+        },
+        {
+          "year": 2025,
+          "revenue": 1411521000000,
+          "operating_profit": 8797421000000,
+          "net_profit": 8818695000000,
+          "operating_margin": 623.26,
+          "rev_growth": -14.45,
+          "margin_diff": 385.62
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260317000830",
         "report_nm": "사업보고서 (2025.12)",
@@ -190,6 +313,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 17851906000000,
+          "operating_profit": 768470000000,
+          "net_profit": 929868000000,
+          "operating_margin": 4.3,
+          "rev_growth": 1121.84,
+          "margin_diff": 36.82
+        },
+        {
+          "year": 2022,
+          "revenue": 25598609000000,
+          "operating_profit": 1213719000000,
+          "net_profit": 779826000000,
+          "operating_margin": 4.74,
+          "rev_growth": 43.39,
+          "margin_diff": 0.44
+        },
+        {
+          "year": 2023,
+          "revenue": 33745470000000,
+          "operating_profit": 2163234000000,
+          "net_profit": 1637985000000,
+          "operating_margin": 6.41,
+          "rev_growth": 31.83,
+          "margin_diff": 1.67
+        },
+        {
+          "year": 2024,
+          "revenue": 25619585000000,
+          "operating_profit": 575387000000,
+          "net_profit": 338602000000,
+          "operating_margin": 2.25,
+          "rev_growth": -24.08,
+          "margin_diff": -4.16
+        },
+        {
+          "year": 2025,
+          "revenue": 23671759000000,
+          "operating_profit": 1346120000000,
+          "net_profit": 80803000000,
+          "operating_margin": 5.69,
+          "rev_growth": -7.6,
+          "margin_diff": 3.44
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260312000217",
         "report_nm": "사업보고서 (2025.12)",
@@ -238,6 +408,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 9675036127726,
+          "operating_profit": 1486872833804,
+          "net_profit": 915432452695,
+          "operating_margin": 15.37,
+          "rev_growth": 24.79,
+          "margin_diff": 3.6
+        },
+        {
+          "year": 2022,
+          "revenue": 9424551868027,
+          "operating_profit": 1182835924271,
+          "net_profit": 993519182170,
+          "operating_margin": 12.55,
+          "rev_growth": -2.59,
+          "margin_diff": -2.82
+        },
+        {
+          "year": 2023,
+          "revenue": 8892411942806,
+          "operating_profit": 660544454780,
+          "net_profit": 450482125173,
+          "operating_margin": 7.43,
+          "rev_growth": -5.65,
+          "margin_diff": -5.12
+        },
+        {
+          "year": 2024,
+          "revenue": 10294102976435,
+          "operating_profit": 735005856995,
+          "net_profit": 703215637082,
+          "operating_margin": 7.14,
+          "rev_growth": 15.76,
+          "margin_diff": -0.29
+        },
+        {
+          "year": 2025,
+          "revenue": 11314459238100,
+          "operating_profit": 913331178557,
+          "net_profit": 730989517218,
+          "operating_margin": 8.07,
+          "rev_growth": 9.91,
+          "margin_diff": 0.93
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260310003071",
         "report_nm": "사업보고서 (2025.12)",
@@ -286,6 +503,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 1568006928039,
+          "operating_profit": 537309408072,
+          "net_profit": 393589467655,
+          "operating_margin": 34.27,
+          "rev_growth": 34.62,
+          "margin_diff": 9.13
+        },
+        {
+          "year": 2022,
+          "revenue": 3001295197683,
+          "operating_profit": 983627394377,
+          "net_profit": 798056210082,
+          "operating_margin": 32.77,
+          "rev_growth": 91.41,
+          "margin_diff": -1.5
+        },
+        {
+          "year": 2023,
+          "revenue": 2938755680729,
+          "operating_profit": 1205545951005,
+          "net_profit": 857691298384,
+          "operating_margin": 41.02,
+          "rev_growth": -2.08,
+          "margin_diff": 8.25
+        },
+        {
+          "year": 2024,
+          "revenue": 3497145675782,
+          "operating_profit": 1321366380588,
+          "net_profit": 1083315885986,
+          "operating_margin": 37.78,
+          "rev_growth": 19.0,
+          "margin_diff": -3.24
+        },
+        {
+          "year": 2025,
+          "revenue": 4556971695180,
+          "operating_profit": 2069221266630,
+          "net_profit": 1784352060593,
+          "operating_margin": 45.41,
+          "rev_growth": 30.31,
+          "margin_diff": 7.63
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260515001658",
         "report_nm": "[기재정정]사업보고서 (2025.12)",
@@ -334,6 +598,53 @@
           "mgD": -1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 117610626000000,
+          "operating_profit": 6678949000000,
+          "net_profit": 0,
+          "operating_margin": 5.68,
+          "rev_growth": 13.09,
+          "margin_diff": 3.38
+        },
+        {
+          "year": 2022,
+          "revenue": 142527535000000,
+          "operating_profit": 9819769000000,
+          "net_profit": 0,
+          "operating_margin": 6.89,
+          "rev_growth": 21.19,
+          "margin_diff": 1.21
+        },
+        {
+          "year": 2023,
+          "revenue": 162663579000000,
+          "operating_profit": 15126901000000,
+          "net_profit": 12272301000000,
+          "operating_margin": 9.3,
+          "rev_growth": 14.13,
+          "margin_diff": 2.41
+        },
+        {
+          "year": 2024,
+          "revenue": 175231153000000,
+          "operating_profit": 14239592000000,
+          "net_profit": 13229908000000,
+          "operating_margin": 8.13,
+          "rev_growth": 7.73,
+          "margin_diff": -1.17
+        },
+        {
+          "year": 2025,
+          "revenue": 186254472000000,
+          "operating_profit": 11467851000000,
+          "net_profit": 10364775000000,
+          "operating_margin": 6.16,
+          "rev_growth": 6.29,
+          "margin_diff": -1.97
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260318001394",
         "report_nm": "사업보고서 (2025.12)",
@@ -382,6 +693,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 1893401217210,
+          "operating_profit": 744176850301,
+          "net_profit": 595779438812,
+          "operating_margin": 39.3,
+          "rev_growth": 2.38,
+          "margin_diff": 0.24
+        },
+        {
+          "year": 2022,
+          "revenue": 2283967480394,
+          "operating_profit": 647198174586,
+          "net_profit": 542566233270,
+          "operating_margin": 28.34,
+          "rev_growth": 20.63,
+          "margin_diff": -10.96
+        },
+        {
+          "year": 2023,
+          "revenue": 2176431531380,
+          "operating_profit": 651481422157,
+          "net_profit": 539706505110,
+          "operating_margin": 29.93,
+          "rev_growth": -4.71,
+          "margin_diff": 1.59
+        },
+        {
+          "year": 2024,
+          "revenue": 3557303554371,
+          "operating_profit": 492015534847,
+          "net_profit": 418883310404,
+          "operating_margin": 13.83,
+          "rev_growth": 63.45,
+          "margin_diff": -16.1
+        },
+        {
+          "year": 2025,
+          "revenue": 4162495108881,
+          "operating_profit": 1168471345595,
+          "net_profit": 1031483789240,
+          "operating_margin": 28.07,
+          "rev_growth": 17.01,
+          "margin_diff": 14.24
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260316001415",
         "report_nm": "사업보고서 (2025.12)",
@@ -430,6 +788,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 34455181882704,
+          "operating_profit": 1195982736408,
+          "net_profit": 1829084039967,
+          "operating_margin": 3.47,
+          "rev_growth": 14.03,
+          "margin_diff": 0.63
+        },
+        {
+          "year": 2022,
+          "revenue": 43161653399535,
+          "operating_profit": 2528524413589,
+          "net_profit": 2544956968509,
+          "operating_margin": 5.86,
+          "rev_growth": 25.27,
+          "margin_diff": 2.39
+        },
+        {
+          "year": 2023,
+          "revenue": 41895681215734,
+          "operating_profit": 2870173816853,
+          "net_profit": 2719106116709,
+          "operating_margin": 6.85,
+          "rev_growth": -2.93,
+          "margin_diff": 0.99
+        },
+        {
+          "year": 2024,
+          "revenue": 42103238027336,
+          "operating_profit": 2983396694918,
+          "net_profit": 2772012091811,
+          "operating_margin": 7.09,
+          "rev_growth": 0.5,
+          "margin_diff": 0.24
+        },
+        {
+          "year": 2025,
+          "revenue": 40742240967149,
+          "operating_profit": 3292747495925,
+          "net_profit": 3906652564846,
+          "operating_margin": 8.08,
+          "rev_growth": -3.23,
+          "margin_diff": 0.99
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260312000856",
         "report_nm": "사업보고서 (2025.12)",
@@ -478,6 +883,53 @@
           "mgD": -1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 69862366000000,
+          "operating_profit": 5065685000000,
+          "net_profit": 4760311000000,
+          "operating_margin": 7.25,
+          "rev_growth": 18.07,
+          "margin_diff": 3.76
+        },
+        {
+          "year": 2022,
+          "revenue": 86559029000000,
+          "operating_profit": 7233120000000,
+          "net_profit": 5408976000000,
+          "operating_margin": 8.36,
+          "rev_growth": 23.9,
+          "margin_diff": 1.11
+        },
+        {
+          "year": 2023,
+          "revenue": 99808420000000,
+          "operating_profit": 11607873000000,
+          "net_profit": 8777817000000,
+          "operating_margin": 11.63,
+          "rev_growth": 15.31,
+          "margin_diff": 3.27
+        },
+        {
+          "year": 2024,
+          "revenue": 107448752000000,
+          "operating_profit": 12667139000000,
+          "net_profit": 9775005000000,
+          "operating_margin": 11.79,
+          "rev_growth": 7.65,
+          "margin_diff": 0.16
+        },
+        {
+          "year": 2025,
+          "revenue": 114140919000000,
+          "operating_profit": 9078148000000,
+          "net_profit": 7554174000000,
+          "operating_margin": 7.95,
+          "rev_growth": 6.23,
+          "margin_diff": -3.84
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260312001224",
         "report_nm": "사업보고서 (2025.12)",
@@ -526,6 +978,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 38745944027,
+          "operating_profit": -15192014489,
+          "net_profit": -11587524002,
+          "operating_margin": -39.21,
+          "rev_growth": -8.67,
+          "margin_diff": -39.07
+        },
+        {
+          "year": 2022,
+          "revenue": 28806344498,
+          "operating_profit": -29373680278,
+          "net_profit": -10077904116,
+          "operating_margin": -101.97,
+          "rev_growth": -25.65,
+          "margin_diff": -62.76
+        },
+        {
+          "year": 2023,
+          "revenue": 96522928887,
+          "operating_profit": -9736838487,
+          "net_profit": -3582208686,
+          "operating_margin": -10.09,
+          "rev_growth": 235.08,
+          "margin_diff": 91.88
+        },
+        {
+          "year": 2024,
+          "revenue": 102854620800,
+          "operating_profit": 25403990856,
+          "net_profit": 60690355931,
+          "operating_margin": 24.7,
+          "rev_growth": 6.56,
+          "margin_diff": 34.79
+        },
+        {
+          "year": 2025,
+          "revenue": 215858918957,
+          "operating_profit": 106900077097,
+          "net_profit": 145172981930,
+          "operating_margin": 49.52,
+          "rev_growth": 109.87,
+          "margin_diff": 24.82
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260323001596",
         "report_nm": "사업보고서 (2025.12)",
@@ -574,6 +1073,53 @@
           "mgD": 0
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 1504191410850,
+          "operating_profit": 85956918350,
+          "net_profit": 278561242483,
+          "operating_margin": 5.71,
+          "rev_growth": 76.79,
+          "margin_diff": -1.77
+        },
+        {
+          "year": 2022,
+          "revenue": 5639741327318,
+          "operating_profit": 613226487106,
+          "net_profit": 220591650311,
+          "operating_margin": 10.87,
+          "rev_growth": 274.94,
+          "margin_diff": 5.16
+        },
+        {
+          "year": 2023,
+          "revenue": 7260200345722,
+          "operating_profit": 298172334242,
+          "net_profit": 135268663790,
+          "operating_margin": 4.11,
+          "rev_growth": 28.73,
+          "margin_diff": -6.76
+        },
+        {
+          "year": 2024,
+          "revenue": 3127853158129,
+          "operating_profit": -293038698088,
+          "net_profit": -295367033134,
+          "operating_margin": -9.37,
+          "rev_growth": -56.92,
+          "margin_diff": -13.48
+        },
+        {
+          "year": 2025,
+          "revenue": 3413021590101,
+          "operating_profit": 213763514884,
+          "net_profit": -105539603168,
+          "operating_margin": 6.26,
+          "rev_growth": 9.12,
+          "margin_diff": 15.63
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260318001612",
         "report_nm": "사업보고서 (2025.12)",
@@ -622,6 +1168,53 @@
           "mgD": 0
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 1485628623826,
+          "operating_profit": 115031248500,
+          "net_profit": 97789788764,
+          "operating_margin": 7.74,
+          "rev_growth": 73.81,
+          "margin_diff": 1.33
+        },
+        {
+          "year": 2022,
+          "revenue": 5357607238956,
+          "operating_profit": 380676718075,
+          "net_profit": 272653525172,
+          "operating_margin": 7.11,
+          "rev_growth": 260.63,
+          "margin_diff": -0.63
+        },
+        {
+          "year": 2023,
+          "revenue": 6900867843535,
+          "operating_profit": 156029935394,
+          "net_profit": 54685871623,
+          "operating_margin": 2.26,
+          "rev_growth": 28.81,
+          "margin_diff": -4.85
+        },
+        {
+          "year": 2024,
+          "revenue": 2766837750152,
+          "operating_profit": -34109364109,
+          "net_profit": -58508991346,
+          "operating_margin": -1.23,
+          "rev_growth": -59.91,
+          "margin_diff": -3.49
+        },
+        {
+          "year": 2025,
+          "revenue": 2531576384113,
+          "operating_profit": 143309899725,
+          "net_profit": 91587534892,
+          "operating_margin": 5.66,
+          "rev_growth": -8.5,
+          "margin_diff": 6.89
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260318001622",
         "report_nm": "사업보고서 (2025.12)",
@@ -670,6 +1263,53 @@
           "mgD": -1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 8969574693,
+          "operating_profit": -1030713533,
+          "net_profit": -7844932867,
+          "operating_margin": -11.49,
+          "rev_growth": 65.28,
+          "margin_diff": 13.36
+        },
+        {
+          "year": 2022,
+          "revenue": 13615411936,
+          "operating_profit": 1300876285,
+          "net_profit": 5774170711,
+          "operating_margin": 9.55,
+          "rev_growth": 51.8,
+          "margin_diff": 21.04
+        },
+        {
+          "year": 2023,
+          "revenue": 15258134872,
+          "operating_profit": -44589778382,
+          "net_profit": 0,
+          "operating_margin": -292.24,
+          "rev_growth": 12.07,
+          "margin_diff": -301.79
+        },
+        {
+          "year": 2024,
+          "revenue": 19346780087,
+          "operating_profit": -2978979764,
+          "net_profit": 0,
+          "operating_margin": -15.4,
+          "rev_growth": 26.8,
+          "margin_diff": 276.84
+        },
+        {
+          "year": 2025,
+          "revenue": 34123110054,
+          "operating_profit": -2480266118,
+          "net_profit": 0,
+          "operating_margin": -7.27,
+          "rev_growth": 76.38,
+          "margin_diff": 8.13
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260320000803",
         "report_nm": "사업보고서 (2025.12)",
@@ -718,6 +1358,53 @@
           "mgD": -1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 377294631076,
+          "operating_profit": 102611062636,
+          "net_profit": 145503481733,
+          "operating_margin": 27.2,
+          "rev_growth": 218.27,
+          "margin_diff": 48.32
+        },
+        {
+          "year": 2022,
+          "revenue": 437938720318,
+          "operating_profit": 123884000542,
+          "net_profit": 106171290850,
+          "operating_margin": 28.29,
+          "rev_growth": 16.07,
+          "margin_diff": 1.09
+        },
+        {
+          "year": 2023,
+          "revenue": 284745246660,
+          "operating_profit": 28937462812,
+          "net_profit": 34000802285,
+          "operating_margin": 10.16,
+          "rev_growth": -34.98,
+          "margin_diff": -18.13
+        },
+        {
+          "year": 2024,
+          "revenue": 409393371588,
+          "operating_profit": 97196211588,
+          "net_profit": 106814110967,
+          "operating_margin": 23.74,
+          "rev_growth": 43.78,
+          "margin_diff": 13.58
+        },
+        {
+          "year": 2025,
+          "revenue": 310692584812,
+          "operating_profit": 31257811742,
+          "net_profit": 35693416702,
+          "operating_margin": 10.06,
+          "rev_growth": -24.11,
+          "margin_diff": -13.68
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260318000323",
         "report_nm": "사업보고서 (2025.12)",
@@ -766,6 +1453,53 @@
           "mgD": 0
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 1365832876122,
+          "operating_profit": 174319010782,
+          "net_profit": 118292918108,
+          "operating_margin": 12.76,
+          "rev_growth": 13.69,
+          "margin_diff": 5.29
+        },
+        {
+          "year": 2022,
+          "revenue": 1697452348000,
+          "operating_profit": 352354248115,
+          "net_profit": 246101011096,
+          "operating_margin": 20.76,
+          "rev_growth": 24.28,
+          "margin_diff": 8.0
+        },
+        {
+          "year": 2023,
+          "revenue": 1041895724977,
+          "operating_profit": -88124119458,
+          "net_profit": -115143871777,
+          "operating_margin": -8.46,
+          "rev_growth": -38.62,
+          "margin_diff": -29.22
+        },
+        {
+          "year": 2024,
+          "revenue": 1231421381070,
+          "operating_profit": -46969220820,
+          "net_profit": -31044704373,
+          "operating_margin": -3.81,
+          "rev_growth": 18.19,
+          "margin_diff": 4.65
+        },
+        {
+          "year": 2025,
+          "revenue": 1410559919451,
+          "operating_profit": 11868602919,
+          "net_profit": -164580357473,
+          "operating_margin": 0.84,
+          "rev_growth": 14.55,
+          "margin_diff": 4.65
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260317000641",
         "report_nm": "사업보고서 (2025.12)",
@@ -814,6 +1548,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 390860189675,
+          "operating_profit": 78136358339,
+          "net_profit": 72349781263,
+          "operating_margin": 19.99,
+          "rev_growth": 20.22,
+          "margin_diff": 8.15
+        },
+        {
+          "year": 2022,
+          "revenue": 447157589742,
+          "operating_profit": 92798680886,
+          "net_profit": 77243298170,
+          "operating_margin": 20.75,
+          "rev_growth": 14.4,
+          "margin_diff": 0.76
+        },
+        {
+          "year": 2023,
+          "revenue": 316339650431,
+          "operating_profit": 30942827030,
+          "net_profit": 36393252840,
+          "operating_margin": 9.78,
+          "rev_growth": -29.26,
+          "margin_diff": -10.97
+        },
+        {
+          "year": 2024,
+          "revenue": 320945496298,
+          "operating_profit": 31201085341,
+          "net_profit": 42670270031,
+          "operating_margin": 9.72,
+          "rev_growth": 1.46,
+          "margin_diff": -0.06
+        },
+        {
+          "year": 2025,
+          "revenue": 380890608578,
+          "operating_profit": 80753274993,
+          "net_profit": 57564773290,
+          "operating_margin": 21.2,
+          "rev_growth": 18.68,
+          "margin_diff": 11.48
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260323001573",
         "report_nm": "사업보고서 (2025.12)",
@@ -862,6 +1643,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 167274903875,
+          "operating_profit": -15293087301,
+          "net_profit": -10360886456,
+          "operating_margin": -9.14,
+          "rev_growth": 0.25,
+          "margin_diff": -12.45
+        },
+        {
+          "year": 2022,
+          "revenue": 177335410013,
+          "operating_profit": 12224651499,
+          "net_profit": 8831820464,
+          "operating_margin": 6.89,
+          "rev_growth": 6.01,
+          "margin_diff": 16.03
+        },
+        {
+          "year": 2023,
+          "revenue": 192668515628,
+          "operating_profit": 9559814333,
+          "net_profit": -4187753548,
+          "operating_margin": 4.96,
+          "rev_growth": 8.65,
+          "margin_diff": -1.93
+        },
+        {
+          "year": 2024,
+          "revenue": 210923804522,
+          "operating_profit": 2641971274,
+          "net_profit": -5078046827,
+          "operating_margin": 1.25,
+          "rev_growth": 9.47,
+          "margin_diff": -3.71
+        },
+        {
+          "year": 2025,
+          "revenue": 231805277738,
+          "operating_profit": 8466512950,
+          "net_profit": 12029846621,
+          "operating_margin": 3.65,
+          "rev_growth": 9.9,
+          "margin_diff": 2.4
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260602000573",
         "report_nm": "[기재정정]사업보고서 (2025.12)",
@@ -910,6 +1738,53 @@
           "mgD": -1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 69825991454,
+          "operating_profit": -101018424284,
+          "net_profit": -111606825948,
+          "operating_margin": -144.67,
+          "rev_growth": 24.3,
+          "margin_diff": -35.53
+        },
+        {
+          "year": 2022,
+          "revenue": 179707913112,
+          "operating_profit": -74664893059,
+          "net_profit": -98603344338,
+          "operating_margin": -41.55,
+          "rev_growth": 157.37,
+          "margin_diff": 103.12
+        },
+        {
+          "year": 2023,
+          "revenue": 42900561196,
+          "operating_profit": -125024740610,
+          "net_profit": -202303259354,
+          "operating_margin": -291.43,
+          "rev_growth": -76.13,
+          "margin_diff": -249.88
+        },
+        {
+          "year": 2024,
+          "revenue": 68125727347,
+          "operating_profit": -118516152929,
+          "net_profit": -108026798560,
+          "operating_margin": -173.97,
+          "rev_growth": 58.8,
+          "margin_diff": 117.46
+        },
+        {
+          "year": 2025,
+          "revenue": 84172574224,
+          "operating_profit": -104217336541,
+          "net_profit": -235415156253,
+          "operating_margin": -123.81,
+          "rev_growth": 23.55,
+          "margin_diff": 50.16
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260323001673",
         "report_nm": "사업보고서 (2025.12)",
@@ -958,6 +1833,53 @@
           "mgD": 1
         }
       },
+      "history_5y": [
+        {
+          "year": 2021,
+          "revenue": 280166833067,
+          "operating_profit": 117104353242,
+          "net_profit": 103805815149,
+          "operating_margin": 41.8,
+          "rev_growth": 39.15,
+          "margin_diff": 3.12
+        },
+        {
+          "year": 2022,
+          "revenue": 322422803089,
+          "operating_profit": 136634729982,
+          "net_profit": 114363791327,
+          "operating_margin": 42.38,
+          "rev_growth": 15.08,
+          "margin_diff": 0.58
+        },
+        {
+          "year": 2023,
+          "revenue": 255573034656,
+          "operating_profit": 114378400291,
+          "net_profit": 110923015440,
+          "operating_margin": 44.75,
+          "rev_growth": -20.73,
+          "margin_diff": 2.37
+        },
+        {
+          "year": 2024,
+          "revenue": 278186189427,
+          "operating_profit": 124201343872,
+          "net_profit": 113279046428,
+          "operating_margin": 44.65,
+          "rev_growth": 8.85,
+          "margin_diff": -0.1
+        },
+        {
+          "year": 2025,
+          "revenue": 372534084608,
+          "operating_profit": 176997188289,
+          "net_profit": 151960670406,
+          "operating_margin": 47.51,
+          "rev_growth": 33.92,
+          "margin_diff": 2.86
+        }
+      ],
       "filing_info": {
         "rcept_no": "20260318000182",
         "report_nm": "사업보고서 (2025.12)",

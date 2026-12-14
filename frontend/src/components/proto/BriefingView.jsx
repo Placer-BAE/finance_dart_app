@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import IncomeStatementSankey from './IncomeStatementSankey';
 import { PRESET_BRIEFINGS } from '../../data/companyBriefings';
 import syncedDartData from '../../data/syncedDartData.json';
+import { COMPANY_TIMELINES } from '../../data/companyTimelines';
 
 export default function BriefingView({ company, onBack, onGoTimeline }) {
   const compName = company ? company.name : '삼성전자';
@@ -153,6 +154,11 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
   };
 
   const revLabel = liveData?.financials?.revenue_label || '매출액';
+  const syncedHistory = syncedDartData?.companies?.[compCode]?.history_5y || [];
+  const hasReal5y = syncedHistory.length === 5;
+  const realRevSeries = hasReal5y ? syncedHistory.map((h) => Math.max(0.1, Math.abs(h.revenue) / 1e12)) : null;
+  const realOpSeries = hasReal5y ? syncedHistory.map((h) => Math.max(0.05, Math.abs(h.operating_profit) / 1e12)) : null;
+  const realMgSeries = hasReal5y ? syncedHistory.map((h) => Math.max(0.5, Math.abs(h.operating_margin))) : null;
 
   const dynamicData = (liveData && liveData.financials) ? {
     revenue: {
@@ -163,7 +169,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
       sub: `${liveData.financials.revenue.growth_rate >= 0 ? '+' : '-'}${fmtCurrency(Math.abs(liveData.financials.revenue.current - liveData.financials.revenue.prior), true)}`,
       dir: liveData.financials.revenue.growth_rate >= 0 ? 'up' : 'down',
       state: 'verified',
-      series: [
+      series: realRevSeries || [
         Math.max(1, (liveData.financials.revenue.prior * 0.75) / 1e12),
         Math.max(1, (liveData.financials.revenue.prior * 0.85) / 1e12),
         Math.max(1, (liveData.financials.revenue.prior * 0.92) / 1e12),
@@ -192,7 +198,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
       sub: liveData.financials.operating_profit.current >= 0 ? '흑자 유지' : '적자 지속',
       dir: liveData.financials.operating_profit.growth_rate >= 0 ? 'up' : 'down',
       state: 'verified',
-      series: [
+      series: realOpSeries || [
         Math.max(0.5, (liveData.financials.operating_profit.prior * 0.7) / 1e12),
         Math.max(0.5, (liveData.financials.operating_profit.prior * 0.85) / 1e12),
         Math.max(0.5, (liveData.financials.operating_profit.prior * 0.95) / 1e12),
@@ -222,14 +228,14 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
       delta: `${liveData.financials.operating_margin.diff_pp > 0 ? '+' : ''}${liveData.financials.operating_margin.diff_pp}%p`,
       sub: liveData.financials.operating_margin.diff_pp >= 0 ? '마진 개선' : '마진 둔화',
       dir: liveData.financials.operating_margin.diff_pp >= 0 ? 'up' : 'down',
-      state: 'verified',
-      series: [5.2, 6.1, 7.0, liveData.financials.operating_margin.prior, liveData.financials.operating_margin.current],
+      state: 'missing',
+      series: realMgSeries || [5.2, 6.1, 7.0, Math.max(0.5, Math.abs(liveData.financials.operating_margin.prior)), Math.max(0.5, Math.abs(liveData.financials.operating_margin.current))],
       template: '영업이익률 변동',
       calc: `영업이익률은 ${liveData.financials.operating_margin.prior}%에서 ${liveData.financials.operating_margin.current}%으로 ${liveData.financials.operating_margin.diff_pp > 0 ? '+' : ''}${liveData.financials.operating_margin.diff_pp}%p 변동했습니다.`,
       reasons: [],
       excluded: 0,
       related: [],
-      missingSub: '검토 범위: 이사의 경영진단 및 분석의견, 사업의 내용'
+      missingSub: '검토 범위: 이사의 경영진단 및 분석의견, 사업의 내용 · 회사 설명은 영업이익 금액 증감에 관한 것이어서 이익률 변화의 직접 원인으로 분리 판정하지 않았습니다.'
     }
   } : null;
 
@@ -880,76 +886,87 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
           </section>
 
           {/* Chronicle Preview */}
-          <section id="chronicle" aria-label="설명 연대기 미리보기" style={{ background: '#0C1622', color: '#EAF1F7', borderRadius: '20px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
-                {compCode === '005930' ? '설명 연대기 미리보기' : `${compName} 설명 연대기 안내`}
-              </h3>
-              <button
-                type="button"
-                onClick={onGoTimeline}
-                style={{ display: 'inline-flex', alignItems: 'center', minHeight: '40px', padding: '0 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.1)', color: '#EAF1F7', border: 0, fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}
-              >
-                {compCode === '005930' ? '5년 연대기 보기 →' : '삼성전자 5년 시범 연대기 보기 →'}
-              </button>
-            </div>
-            {compCode === '005930' ? (
-              <>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
-                  <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#34E0C8' }}>반복</span>
-                    <span style={{ fontSize: '15px', lineHeight: 1.5 }}>‘메모리 가격’을 5년 모두 실적 변화의 이유로 들었습니다.</span>
-                  </div>
-                  <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#FFB547' }}>기대와 결과</span>
-                    <span style={{ fontSize: '15px', lineHeight: 1.5 }}>2023년 전망으로 언급된 ‘AI 서버용 HBM’이 2024·2025년 실제 원인으로 등장했습니다.</span>
-                  </div>
+          {(() => {
+            const compTimeline = COMPANY_TIMELINES[compCode];
+            const previewMatrix = compTimeline
+              ? compTimeline.previewThemeKeys.map((k) => ({
+                  theme: compTimeline.themes[k].name,
+                  cells: compTimeline.themes[k].lv.map((v) => ({ v }))
+                }))
+              : [];
+            return (
+              <section id="chronicle" aria-label="설명 연대기 미리보기" style={{ background: '#0C1622', color: '#EAF1F7', borderRadius: '20px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
+                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
+                    {compTimeline ? `${compName} 설명 연대기 미리보기` : `${compName} 5개년 실적 추이`}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={onGoTimeline}
+                    style={{ display: 'inline-flex', alignItems: 'center', minHeight: '40px', padding: '0 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.1)', color: '#EAF1F7', border: 0, fontSize: '14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
+                  >
+                    {compTimeline ? '5년 연대기 보기 →' : (syncedHistory.length > 0 ? '5개년 실적 차트 보기 →' : '핵심 5개사 5년 연대기 보기 →')}
+                  </button>
                 </div>
-
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', minWidth: '520px', borderCollapse: 'collapse', fontSize: '13px' }}>
-                    <thead>
-                      <tr>
-                        <th scope="col" style={{ textAlign: 'left', fontWeight: 500, color: '#93A6B8', padding: '6px 8px' }}>주제</th>
-                        {['2021', '2022', '2023', '2024', '2025'].map((y) => (
-                          <th key={y} scope="col" style={{ fontWeight: 500, color: '#93A6B8', padding: '6px 8px', textAlign: 'center' }}>{y}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {matrixThemes.map((g, idx) => (
-                        <tr key={idx}>
-                          <th scope="row" style={{ textAlign: 'left', fontWeight: 600, padding: '8px', color: '#EAF1F7' }}>{g.theme}</th>
-                          {g.cells.map((c, ci) => (
-                            <td key={ci} style={{ textAlign: 'center', padding: '8px' }}>
-                              <span
-                                style={{
-                                  display: 'inline-block', width: '14px', height: '14px', borderRadius: '50%',
-                                  background: c.v === 3 ? '#34E0C8' : c.v === 1 ? '#FFB547' : 'transparent',
-                                  border: c.v === 2 ? '2px solid #34E0C8' : c.v === 0 ? '1px dashed rgba(255,255,255,0.2)' : '0',
-                                  boxSizing: 'border-box', boxShadow: c.v === 3 ? '0 0 10px rgba(52,224,200,0.7)' : 'none'
-                                }}
-                              />
-                            </td>
-                          ))}
-                        </tr>
+                {compTimeline ? (
+                  <>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+                      {compTimeline.previewCards.map((card, ci) => (
+                        <div key={ci} style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          <span style={{ fontSize: '12px', fontWeight: 600, color: card.color }}>{card.kind}</span>
+                          <span style={{ fontSize: '15px', lineHeight: 1.5 }}>{card.text}</span>
+                        </div>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
-                <p style={{ margin: 0, fontSize: '12px', color: '#93A6B8' }}>채운 원 = 구체적 설명 · 빈 원 = 보통 · 점 없음 = 언급 없음 · DART 공시 원문 기준</p>
-              </>
-            ) : (
-              <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.65, color: '#D6E1EA' }}>
-                  <strong>{compName}</strong>의 FY{briefingYear} 공시 브리핑이 표시되고 있습니다. 5개년 사업보고서 원문 키워드 추적(설명 연대기)은 현재 삼성전자(FY2021–FY2025) 시범 구축본으로 제공되며, 전체 상장사로 순차 확장 예정입니다.
-                </p>
-                <p style={{ margin: 0, fontSize: '12px', color: '#93A6B8' }}>
-                  현재 조회 요약: {revLabel} {data.revenue.current} ({data.revenue.delta}) · 영업이익 {data.operating_profit.current} ({data.operating_profit.delta})
-                </p>
-              </div>
-            )}
-          </section>
+                    </div>
+
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', minWidth: '520px', borderCollapse: 'collapse', fontSize: '13px' }}>
+                        <thead>
+                          <tr>
+                            <th scope="col" style={{ textAlign: 'left', fontWeight: 500, color: '#93A6B8', padding: '6px 8px' }}>주제</th>
+                            {['2021', '2022', '2023', '2024', '2025'].map((y) => (
+                              <th key={y} scope="col" style={{ fontWeight: 500, color: '#93A6B8', padding: '6px 8px', textAlign: 'center' }}>{y}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {previewMatrix.map((g, idx) => (
+                            <tr key={idx}>
+                              <th scope="row" style={{ textAlign: 'left', fontWeight: 600, padding: '8px', color: '#EAF1F7' }}>{g.theme}</th>
+                              {g.cells.map((c, ci) => (
+                                <td key={ci} style={{ textAlign: 'center', padding: '8px' }}>
+                                  <span
+                                    style={{
+                                      display: 'inline-block', width: '14px', height: '14px', borderRadius: '50%',
+                                      background: c.v === 3 ? '#34E0C8' : c.v === 1 ? '#FFB547' : 'transparent',
+                                      border: c.v === 2 ? '2px solid #34E0C8' : c.v === 0 ? '1px dashed rgba(255,255,255,0.2)' : '0',
+                                      boxSizing: 'border-box', boxShadow: c.v === 3 ? '0 0 10px rgba(52,224,200,0.7)' : 'none'
+                                    }}
+                                  />
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p style={{ margin: 0, fontSize: '12px', color: '#93A6B8' }}>채운 원 = 구체적 설명 · 빈 원 = 보통 · 주황 원 = 전망 언급 · 점 없음 = 언급 없음 · DART 공시 원문 기준</p>
+                  </>
+                ) : (
+                  <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.65, color: '#D6E1EA' }}>
+                      {syncedHistory.length > 0
+                        ? <><strong>{compName}</strong>의 OpenDART {syncedHistory.length}개년 확정 실적 차트를 연대기 탭에서 바로 확인하실 수 있습니다. 연도별 원문 키워드 추적은 핵심 5개사(삼성전자·SK하이닉스·현대차·LG에너지솔루션·알테오젠)에 우선 제공됩니다.</>
+                        : <><strong>{compName}</strong>의 FY{briefingYear} 공시 브리핑이 표시되고 있습니다. 5개년 설명 연대기는 핵심 5개사 및 시총 TOP 20 기업에 우선 제공됩니다.</>}
+                    </p>
+                    <p style={{ margin: 0, fontSize: '12px', color: '#93A6B8' }}>
+                      현재 조회 요약: {revLabel} {data.revenue.current} ({data.revenue.delta}) · 영업이익 {data.operating_profit.current} ({data.operating_profit.delta})
+                    </p>
+                  </div>
+                )}
+              </section>
+            );
+          })()}
         </div>
 
         {/* Right Sticky Column (1/3 width) */}

@@ -73,7 +73,11 @@ export default function App() {
       )}
 
       {activeTab === 'timeline' && (
-        <TimelineView company={selectedCompany} onGoBriefing={handleGoBriefing} />
+        <TimelineView
+          company={selectedCompany}
+          onGoBriefing={handleGoBriefing}
+          onSelectCompany={setSelectedCompany}
+        />
       )}
 
       {activeTab === 'analysis' && (

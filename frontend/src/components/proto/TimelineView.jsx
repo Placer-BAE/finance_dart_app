@@ -1,111 +1,112 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import syncedDartData from '../../data/syncedDartData.json';
+import { COMPANY_TIMELINES, CORE_TIMELINE_CODES } from '../../data/companyTimelines';
 
-export default function TimelineView({ company, onGoBriefing }) {
-  const [focus, setFocus] = useState('mem');
-  const isOtherCompany = company && company.code && company.code !== '005930';
+export default function TimelineView({ company, onGoBriefing, onSelectCompany }) {
+  const initialCode = company?.code && (COMPANY_TIMELINES[company.code] || syncedDartData?.companies?.[company.code]?.history_5y?.length)
+    ? company.code
+    : '005930';
+
+  const [activeCode, setActiveCode] = useState(initialCode);
+  const timeline = COMPANY_TIMELINES[activeCode] || null;
+  const [focus, setFocus] = useState(timeline ? timeline.defaultFocus : 'none');
+
+  useEffect(() => {
+    if (company?.code && (COMPANY_TIMELINES[company.code] || syncedDartData?.companies?.[company.code]?.history_5y?.length)) {
+      setActiveCode(company.code);
+    }
+  }, [company?.code]);
+
+  useEffect(() => {
+    const tl = COMPANY_TIMELINES[activeCode];
+    setFocus(tl ? tl.defaultFocus : 'none');
+  }, [activeCode]);
+
+  const synced = syncedDartData?.companies?.[activeCode];
+  const compName = timeline?.name || synced?.name || company?.name || '삼성전자';
+  const hasFullTimeline = Boolean(timeline);
+
+  // Build real 5-year OpenDART series (fallback to Samsung 5y only if synced missing)
+  const rawHistory = (synced?.history_5y && synced.history_5y.length > 0)
+    ? synced.history_5y
+    : [
+        { year: 2021, revenue: 279604800000000, operating_profit: 51633900000000, operating_margin: 18.47, rev_growth: 18.1, margin_diff: 3.3 },
+        { year: 2022, revenue: 302231400000000, operating_profit: 43376600000000, operating_margin: 14.35, rev_growth: 8.1, margin_diff: -4.1 },
+        { year: 2023, revenue: 258935500000000, operating_profit: 6567000000000, operating_margin: 2.54, rev_growth: -14.3, margin_diff: -11.9 },
+        { year: 2024, revenue: 300870900000000, operating_profit: 32726000000000, operating_margin: 10.88, rev_growth: 16.2, margin_diff: 8.4 },
+        { year: 2025, revenue: 333605900000000, operating_profit: 43601100000000, operating_margin: 13.07, rev_growth: 10.9, margin_diff: 2.2 }
+      ];
+
+  const maxRawRev = Math.max(...rawHistory.map((h) => Math.abs(h.revenue || 0)), 1);
+  const useJo = maxRawRev >= 1e12;
+  const scale = useJo ? 1e12 : 1e8;
+  const unitLabel = useJo ? '조원' : '억원';
+  const unitShort = useJo ? '조' : '억';
+  const fmtRevNum = (raw) => useJo ? (raw / scale).toFixed(1) : Math.round(raw / scale).toLocaleString('ko-KR');
+
+  const YEARS = rawHistory.map((h) => ({
+    year: h.year,
+    revRaw: h.revenue,
+    revScaled: h.revenue / scale,
+    revText: fmtRevNum(h.revenue),
+    revChg: h.rev_growth,
+    opRaw: h.operating_profit,
+    opText: fmtRevNum(h.operating_profit),
+    margin: Number(h.operating_margin ?? 0),
+    mChg: h.margin_diff
+  }));
 
   const UP = '#D9293F', DOWN = '#2459D6';
-  const YEARS = [
-    { year: 2021, rev: 279.6, revChg: 18.1, margin: 18.5, mChg: 3.3 },
-    { year: 2022, rev: 302.2, revChg: 8.1, margin: 14.4, mChg: -4.1 },
-    { year: 2023, rev: 258.9, revChg: -14.3, margin: 2.5, mChg: -11.9 },
-    { year: 2024, rev: 300.9, revChg: 16.2, margin: 10.9, mChg: 8.4 },
-    { year: 2025, rev: 333.6, revChg: 10.9, margin: 13.1, mChg: 2.2 }
-  ];
+  const TH = timeline ? timeline.themes : null;
+  const theme = TH && TH[focus] ? TH[focus] : null;
 
-  const TH = {
-    mem: {
-      name: '메모리 가격',
-      lv: [3, 2, 3, 3, 3],
-      text: '메모리 가격은 5년 모두 실적 변화의 이유로 등장했습니다. 2023년에는 가격 하락이 이익 급감의 원인으로, 2024·2025년에는 가격 상승이 회복의 원인으로 쓰였습니다.'
-    },
-    ai: {
-      name: '서버·AI 수요',
-      lv: [2, 0, 1, 3, 3],
-      text: '2021년 서버 수요 증가로 처음 등장했고, 2023년에는 ‘HBM 수요 확대가 예상된다’는 전망으로만 언급되어 원인으로 채택하지 않았습니다. 2024·2025년에는 실제 매출 증가의 원인으로 등장했습니다.'
-    },
-    inv: {
-      name: '재고',
-      lv: [0, 3, 3, 2, 0],
-      text: '2022년 고객사 재고 조정에 따른 수요 둔화, 2023년 재고평가손실, 2024년 재고 정상화로 3년 연속 이어진 뒤 2025년에는 언급되지 않았습니다.'
-    },
-    fx: {
-      name: '환율',
-      lv: [0, 2, 0, 2, 3],
-      text: '환율은 2022년과 2024년에 보통 수준으로 언급되다가, 2025년에는 ‘약 1조 6천억원 수준의 긍정적 효과’처럼 규모와 함께 구체적으로 설명되었습니다.'
-    },
-    phone: {
-      name: '스마트폰 신제품',
-      lv: [2, 2, 2, 3, 3],
-      text: '매년 갤럭시 신제품 판매가 언급되었고, 2024년부터는 AI 기능 탑재 모델처럼 제품 특성이 구체적으로 설명되었습니다.'
-    }
-  };
-
-  const ITEMS = {
-    2025: [
-      ['mem', 3, '메모리 가격 상승과 HBM 판매 확대', 'HBM 등 고부가 메모리 판매 확대와 메모리 가격 상승에 따라 당기 매출액이 증가하였습니다.'],
-      ['ai', 3, 'AI 서버 수요 강세', 'AI 서버 수요 확대에 따른 메모리 수요 강세가 매출 증가로 이어졌습니다.'],
-      ['fx', 3, '환율 상승의 긍정적 효과', '주요 통화의 환율 상승으로 부품 사업을 중심으로 약 1조 6천억원 수준의 긍정적 효과가 발생하였습니다.'],
-      ['phone', 3, '갤럭시 S25 판매 호조', 'MX 부문은 갤럭시 S25와 폴더블 신모델 판매 호조로 매출이 증가하였습니다.']
-    ],
-    2024: [
-      ['ai', 3, 'HBM·서버용 고부가 메모리 판매 확대', 'HBM과 서버용 고용량 제품 판매 확대로 메모리 매출이 크게 증가하였습니다.'],
-      ['mem', 3, '메모리 가격 회복', '메모리 가격 회복에 따라 반도체 부문의 수익성이 개선되었습니다.'],
-      ['inv', 2, '재고 수준 정상화', '재고 수준이 정상화되며 실적 회복에 기여하였습니다.'],
-      ['phone', 3, 'AI 기능 탑재 갤럭시 S24 판매 호조', 'AI 기능을 탑재한 갤럭시 S24 시리즈 판매 호조로 MX 부문 매출이 증가하였습니다.']
-    ],
-    2023: [
-      ['mem', 3, '메모리 가격 급락', '메모리 가격 하락으로 반도체 부문 영업이익이 크게 감소하였습니다.'],
-      ['inv', 3, '재고평가손실 반영', '재고평가손실 반영으로 반도체 부문의 손실이 확대되었습니다.'],
-      ['ai', 1, 'AI 서버용 HBM 수요 확대 기대', '향후 AI 서버용 HBM 수요 확대가 예상됩니다.'],
-      ['phone', 2, '갤럭시 S23 판매', '갤럭시 S23 판매로 MX 부문 실적이 견조하였습니다.']
-    ],
-    2022: [
-      ['inv', 3, '고객사 재고 조정에 따른 수요 둔화', '하반기 고객사 재고 조정에 따른 수요 둔화로 메모리 출하가 감소하였습니다.'],
-      ['mem', 2, '하반기 메모리 가격 하락', '하반기 메모리 가격 하락으로 수익성이 둔화되었습니다.'],
-      ['fx', 2, '원화 약세 효과', '원화 약세가 실적에 긍정적으로 작용하였습니다.'],
-      ['phone', 2, '갤럭시 S22 출시', '갤럭시 S22 출시로 MX 부문 매출이 증가하였습니다.']
-    ],
-    2021: [
-      ['mem', 3, '메모리 가격 상승과 서버 수요 증가', '메모리 가격 상승과 서버 수요 증가로 반도체 부문 매출이 증가하였습니다.'],
-      ['ai', 2, '데이터센터 투자 확대', '데이터센터 투자 확대에 따른 서버 수요 증가가 실적에 기여하였습니다.'],
-      ['phone', 2, '폴더블 신제품 판매 확대', '폴더블 신제품 판매 확대로 MX 부문 매출이 늘었습니다.']
-    ]
-  };
-
-  const theme = TH[focus];
-  const X = (i) => 170 + i * 200;
+  // Dynamic SVG coordinates supporting 3~5 years and negative operating margins
+  const count = YEARS.length;
+  const xStep = count > 1 ? Math.round(800 / (count - 1)) : 200;
+  const xStart = count > 1 ? 170 : 570;
+  const X = (i) => xStart + i * xStep;
   const BASE = 228;
+  const maxScaled = Math.max(...YEARS.map((y) => Math.abs(y.revScaled)), 1);
+
+  const margins = YEARS.map((y) => y.margin);
+  const minM = Math.min(...margins, 0);
+  const maxM = Math.max(...margins, 10);
+  const spanM = Math.max(maxM - minM, 10);
+  const marginToY = (m) => {
+    const topY = 48;
+    const botY = 204;
+    return Math.round(botY - ((m - minM) / spanM) * (botY - topY));
+  };
+  const zeroLineY = minM < 0 ? marginToY(0) : null;
 
   const cols = YEARS.map((y, i) => {
-    const rh = Math.round((150 * y.rev) / 333.6);
-    const my = Math.round(BASE - y.margin * 8.5);
-    const on = theme.lv[i] > 0;
+    const rh = Math.max(10, Math.round((145 * Math.abs(y.revScaled)) / maxScaled));
+    const my = marginToY(y.margin);
+    const themeIdx = y.year - 2021;
+    const on = theme && themeIdx >= 0 && themeIdx < theme.lv.length && theme.lv[themeIdx] > 0;
     return {
       year: 'FY' + y.year,
       cx: X(i),
-      bx: X(i) - 90,
+      bx: X(i) - Math.min(90, Math.floor(xStep / 2) - 6),
+      bw: Math.min(180, xStep - 12),
       rx: X(i) - 36,
       ry: BASE - rh,
-      rh: rh,
-      ty: BASE - rh - 8 > my + 24 || BASE - rh - 8 < my - 24 ? BASE - rh - 8 : BASE - rh + 20,
-      rev: y.rev.toFixed(1),
-      my: my,
-      mly: my - 14,
+      rh,
+      ty: Math.abs(BASE - rh - 8 - my) < 22 ? Math.min(BASE - 8, BASE - rh + 20) : BASE - rh - 8,
+      rev: y.revText,
+      my,
+      mly: my < 66 ? my + 20 : my - 14,
       margin: y.margin.toFixed(1) + '%',
-      tint: on ? 'rgba(52,224,200,0.10)' : 'transparent',
+      tint: on ? 'rgba(52,224,200,0.12)' : 'transparent',
       yc: on ? '#34E0C8' : '#93A6B8'
     };
   });
 
   const line = cols.map((c, i) => (i ? 'L' : 'M') + c.cx + ' ' + c.my).join(' ');
-  const sign = (v, u) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + u;
-
-  const insights = [
-    { k: 'mem', kind: '반복된 이유', kc: '#075F57', title: '메모리 가격 · 5년 모두', text: '하락은 2023년 이익 급감의 원인으로, 상승은 2024·2025년 회복의 원인으로 등장했습니다.' },
-    { k: 'inv', kind: '말이 바뀐 이유', kc: '#2A4CB0', title: '재고', text: '2022년 ‘고객사 재고 조정’, 2023년 ‘재고평가손실’, 2024년 ‘재고 정상화’로 설명이 바뀌었습니다.' },
-    { k: 'ai', kind: '기대와 결과', kc: '#8A4B05', title: '서버·AI 수요(HBM)', text: '2023년에는 전망으로만 언급되었고, 2024·2025년에는 실제 매출 증가의 원인으로 등장했습니다.' }
-  ];
+  const sign = (v, u) => {
+    if (v === null || v === undefined || Number.isNaN(v)) return '—';
+    return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + u;
+  };
 
   const cell = (v) =>
     v === 3 ? { bg: '#0B7A70', bd: '0', label: '구체적' }
@@ -118,62 +119,119 @@ export default function TimelineView({ company, onGoBriefing }) {
     : v === 2 ? { level: '보통', lvBg: '#EEF1F4', lvFg: '#26303C' }
     : { level: '전망 · 원인 아님', lvBg: '#FBEBD4', lvFg: '#8A4B05' };
 
-  const details = YEARS.slice().reverse().map((y) => {
-    const items = ITEMS[y.year].map((it) => ({
-      theme: TH[it[0]].name,
-      title: it[2],
-      quote: it[3],
-      bg: it[0] === focus ? '#F0FAF8' : '#F6F7F9',
-      ...lvl(it[1])
-    }));
-    const has = ITEMS[y.year].some((it) => it[0] === focus);
-    return {
-      year: y.year,
-      rev: y.rev.toFixed(1) + '조',
-      revChg: sign(y.revChg, '%'),
-      revC: y.revChg >= 0 ? UP : DOWN,
-      margin: y.margin.toFixed(1) + '%',
-      mChg: sign(y.mChg, '%p'),
-      mC: y.mChg >= 0 ? UP : DOWN,
-      items: items,
-      border: has ? '1.5px solid #9ED9D0' : '1px solid #E3E7EC'
-    };
-  });
+  const details = hasFullTimeline
+    ? YEARS.slice().reverse().map((y) => {
+        const yearItems = timeline.items[y.year] || [];
+        const items = yearItems.map((it) => ({
+          theme: TH[it[0]]?.name || '',
+          title: it[2],
+          quote: it[3],
+          bg: it[0] === focus ? '#F0FAF8' : '#F6F7F9',
+          ...lvl(it[1])
+        }));
+        const has = yearItems.some((it) => it[0] === focus);
+        return {
+          year: y.year,
+          rev: y.revText + unitShort,
+          revChg: sign(y.revChg, '%'),
+          revC: (y.revChg ?? 0) >= 0 ? UP : DOWN,
+          margin: y.margin.toFixed(1) + '%',
+          mChg: sign(y.mChg, '%p'),
+          mC: (y.mChg ?? 0) >= 0 ? UP : DOWN,
+          items,
+          border: has ? '1.5px solid #9ED9D0' : '1px solid #E3E7EC'
+        };
+      })
+    : [];
+
+  const handlePickCompany = (code) => {
+    setActiveCode(code);
+    const tl = COMPANY_TIMELINES[code];
+    const sd = syncedDartData?.companies?.[code];
+    if (onSelectCompany && (tl || sd)) {
+      onSelectCompany({
+        name: tl?.name || sd?.name,
+        code,
+        corp_code: sd?.corp_code
+      });
+    }
+  };
+
+  const extraActiveCompany = !CORE_TIMELINE_CODES.includes(activeCode) && synced
+    ? { code: activeCode, name: synced.name }
+    : null;
 
   return (
     <main style={{ maxWidth: '1240px', margin: '0 auto', padding: '28px 24px 56px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {isOtherCompany && (
-        <div style={{ background: '#FFF8EB', border: '1px solid #F5D59C', borderRadius: '14px', padding: '14px 18px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', fontSize: '14px', color: '#7A4304' }}>
-          <span>
-            현재 선택된 기업은 <strong>{company.name} ({company.code})</strong>이며, 5개년 설명 연대기는 현재 <strong>삼성전자(FY2021–FY2025)</strong> 시범 구축본을 표시하고 있습니다.
-          </span>
-          <button
-            type="button"
-            onClick={onGoBriefing}
-            style={{ border: 0, background: '#10161E', color: '#FFFFFF', borderRadius: '8px', padding: '6px 12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
-          >
-            {company.name} 브리핑으로 돌아가기
-          </button>
+      {/* Company Switcher Bar */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', background: '#FFFFFF', border: '1px solid #E3E7EC', borderRadius: '16px', padding: '12px 16px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+          <span style={{ fontSize: '13px', fontWeight: 700, color: '#4A5563', marginRight: '4px' }}>기업 선택</span>
+          {CORE_TIMELINE_CODES.map((code) => {
+            const on = activeCode === code;
+            return (
+              <button
+                key={code}
+                type="button"
+                className="btn"
+                onClick={() => handlePickCompany(code)}
+                style={{
+                  minHeight: '36px', padding: '0 14px', borderRadius: '999px', fontFamily: 'inherit',
+                  fontSize: '13px', fontWeight: 600, cursor: 'pointer',
+                  border: on ? '1px solid #0C1622' : '1px solid #D5DBE1',
+                  background: on ? '#0C1622' : '#FFFFFF',
+                  color: on ? '#FFFFFF' : '#26303C'
+                }}
+              >
+                {COMPANY_TIMELINES[code].name}
+              </button>
+            );
+          })}
+          {extraActiveCompany && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => handlePickCompany(extraActiveCompany.code)}
+              style={{
+                minHeight: '36px', padding: '0 14px', borderRadius: '999px', fontFamily: 'inherit',
+                fontSize: '13px', fontWeight: 600, cursor: 'pointer',
+                border: '1px solid #0B7A70',
+                background: '#E3F5F2',
+                color: '#075F57'
+              }}
+            >
+              {extraActiveCompany.name} (5개년 실적)
+            </button>
+          )}
         </div>
-      )}
+        <span style={{ fontSize: '12px', color: '#6B7380' }}>
+          핵심 5개사 풀 연대기 · 시총 TOP 20 5개년 실데이터 지원
+        </span>
+      </div>
+
+      {/* Header */}
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <button
             onClick={onGoBriefing}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4A5563', background: 'none', border: 0, fontSize: '14px', minHeight: '32px', width: 'fit-content', cursor: 'pointer', padding: 0 }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#4A5563', background: 'none', border: 0, fontSize: '14px', minHeight: '32px', width: 'fit-content', cursor: 'pointer', padding: 0, fontFamily: 'inherit' }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M15 18l-6-6 6-6" />
             </svg>
-            FY2025 브리핑으로 가기
+            {compName} FY{YEARS[YEARS.length - 1]?.year || 2025} 브리핑으로 가기
           </button>
-          <h1 style={{ margin: 0, fontSize: '34px', letterSpacing: '-0.03em', fontWeight: 700 }}>삼성전자 설명 연대기</h1>
+          <h1 style={{ margin: 0, fontSize: '34px', letterSpacing: '-0.03em', fontWeight: 700 }}>
+            {compName} {hasFullTimeline ? '설명 연대기' : '5개년 실적 추이'}
+          </h1>
           <p style={{ margin: 0, fontSize: '15px', color: '#4A5563' }}>
-            FY2021–FY2025 사업보고서에서 회사가 매년 든 실적 변화 이유를 나란히 놓았습니다. 주제를 고르면 그 이유가 등장한 해가 강조됩니다.
+            {hasFullTimeline
+              ? `FY${YEARS[0]?.year}–FY${YEARS[YEARS.length - 1]?.year} 사업보고서에서 회사가 매년 든 실적 변화 이유와 DART 확정 수치를 나란히 놓았습니다. 주제를 고르면 그 이유가 등장한 해가 강조됩니다.`
+              : `OpenDART 사업보고서에서 자동 동기화된 ${compName}의 FY${YEARS[0]?.year}–FY${YEARS[YEARS.length - 1]?.year} 확정 실적 추이입니다.`}
           </p>
         </div>
         <span style={{ fontSize: '12px', fontWeight: 600, padding: '6px 12px', borderRadius: '999px', background: '#FBF1E3', color: '#8A4B05' }}>
-          실적 수치: DART 5개년 연결 확정치
+          실적 수치: OpenDART {YEARS.length}개년 연결 확정치
         </span>
       </div>
 
@@ -181,12 +239,14 @@ export default function TimelineView({ company, onGoBriefing }) {
       <section aria-label="5개년 실적 추이" style={{ background: 'radial-gradient(120% 160% at 85% 0%, #17304A 0%, #0C1622 60%)', color: '#EAF1F7', borderRadius: '22px', padding: '24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
           <h2 style={{ margin: 0, fontSize: '19px', fontWeight: 700 }}>
-            매출액과 영업이익률, 그리고 <span style={{ color: '#34E0C8' }}>{theme.name}</span>이 등장한 해
+            {theme
+              ? <>매출액과 영업이익률, 그리고 <span style={{ color: '#34E0C8' }}>{theme.name}</span>이 등장한 해</>
+              : <>{compName} 최근 {YEARS.length}개년 매출액 · 영업이익률 추이</>}
           </h2>
           <span style={{ display: 'flex', gap: '14px', fontSize: '12px', color: '#93A6B8' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(255,255,255,0.28)' }} />
-              매출액(조원)
+              매출액({unitLabel})
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ width: '16px', height: '3px', borderRadius: '2px', background: '#34E0C8' }} />
@@ -196,7 +256,7 @@ export default function TimelineView({ company, onGoBriefing }) {
         </div>
 
         <div style={{ overflowX: 'auto' }}>
-          <svg width="100%" height="280" viewBox="0 0 1140 280" role="img" aria-label="삼성전자 5개년 실적 차트" style={{ minWidth: '640px' }}>
+          <svg width="100%" height="280" viewBox="0 0 1140 280" role="img" aria-label={`${compName} ${YEARS.length}개년 실적 차트`} style={{ minWidth: '640px' }}>
             <defs>
               <filter id="lg" x="-20%" y="-50%" width="140%" height="200%">
                 <feGaussianBlur stdDeviation="5" />
@@ -207,9 +267,16 @@ export default function TimelineView({ company, onGoBriefing }) {
               </linearGradient>
             </defs>
 
+            {zeroLineY !== null && (
+              <g>
+                <line x1="80" x2="1060" y1={zeroLineY} y2={zeroLineY} stroke="rgba(255,255,255,0.22)" strokeDasharray="4 4" />
+                <text x="72" y={zeroLineY + 4} textAnchor="end" fontSize="11" fill="#93A6B8">0%</text>
+              </g>
+            )}
+
             {cols.map((c, i) => (
               <g key={i}>
-                <rect x={c.bx} y="24" width="180" height="214" rx="14" fill={c.tint} />
+                <rect x={c.bx} y="24" width={c.bw} height="214" rx="14" fill={c.tint} />
                 <rect x={c.rx} y={c.ry} width="72" height={c.rh} rx="8" fill="url(#bar)" />
                 <text x={c.cx} y={c.ty} textAnchor="middle" fontSize="13" fill="#D6E1EA">
                   {c.rev}
@@ -235,165 +302,196 @@ export default function TimelineView({ company, onGoBriefing }) {
         </div>
       </section>
 
-      {/* 3 Insight Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-        {insights.map((i) => {
-          const on = i.k === focus;
-          return (
-            <button
-              key={i.k}
-              type="button"
-              className="btn ins"
-              onClick={() => setFocus(i.k)}
-              style={{
-                textAlign: 'left', fontFamily: 'inherit', color: '#10161E', background: '#FFFFFF',
-                border: on ? '1.5px solid #34C3AF' : '1px solid #E3E7EC',
-                boxShadow: on ? '0 0 0 3px rgba(52,224,200,0.15)' : 'none',
-                borderRadius: '20px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '8px', cursor: 'pointer'
-              }}
-            >
-              <span style={{ fontSize: '12px', fontWeight: 700, color: i.kc }}>{i.kind}</span>
-              <span style={{ fontSize: '18px', fontWeight: 700, letterSpacing: '-0.02em' }}>{i.title}</span>
-              <span style={{ fontSize: '14px', lineHeight: 1.6, color: '#26303C' }}>{i.text}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Track by Themes Matrix */}
-      <section aria-label="주제로 추적하기" style={{ background: '#FFFFFF', border: '1px solid #E3E7EC', borderRadius: '20px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-          <h2 style={{ margin: 0, fontSize: '19px', fontWeight: 700 }}>주제로 추적하기</h2>
-          <div role="group" aria-label="주제" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-            {Object.keys(TH).map((k) => {
-              const on = k === focus;
+      {hasFullTimeline ? (
+        <>
+          {/* 3 Insight Cards */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+            {timeline.insights.map((i) => {
+              const on = i.k === focus;
               return (
                 <button
-                  key={k}
+                  key={i.k}
                   type="button"
-                  className="btn"
-                  onClick={() => setFocus(k)}
+                  className="btn ins"
+                  onClick={() => setFocus(i.k)}
                   style={{
-                    minHeight: '40px', padding: '0 14px', borderRadius: '999px',
-                    fontFamily: 'inherit', fontSize: '14px', fontWeight: 600,
-                    border: on ? '1px solid #10161E' : '1px solid #D5DBE1',
-                    background: on ? '#10161E' : '#FFFFFF',
-                    color: on ? '#FFFFFF' : '#26303C'
+                    textAlign: 'left', fontFamily: 'inherit', color: '#10161E', background: '#FFFFFF',
+                    border: on ? '1.5px solid #34C3AF' : '1px solid #E3E7EC',
+                    boxShadow: on ? '0 0 0 3px rgba(52,224,200,0.15)' : 'none',
+                    borderRadius: '20px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '8px', cursor: 'pointer'
                   }}
                 >
-                  {TH[k].name}
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: i.kc }}>{i.kind}</span>
+                  <span style={{ fontSize: '18px', fontWeight: 700, letterSpacing: '-0.02em' }}>{i.title}</span>
+                  <span style={{ fontSize: '14px', lineHeight: 1.6, color: '#26303C' }}>{i.text}</span>
                 </button>
               );
             })}
           </div>
-        </div>
 
-        <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.6, background: '#F0FAF8', borderRadius: '12px', padding: '12px 14px' }}>
-          {theme.text}
-        </p>
-
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse', fontSize: '14px' }}>
-            <thead>
-              <tr>
-                <th scope="col" style={{ textAlign: 'left', fontWeight: 500, color: '#4A5563', padding: '10px 8px', borderBottom: '1px solid #E3E7EC' }}>주제</th>
-                {['FY2021', 'FY2022', 'FY2023', 'FY2024', 'FY2025'].map((y) => (
-                  <th key={y} scope="col" style={{ fontWeight: 600, padding: '10px 8px', borderBottom: '1px solid #E3E7EC', textAlign: 'center' }}>{y}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {Object.keys(TH).map((k) => {
-                const item = TH[k];
-                const on = k === focus;
-                return (
-                  <tr key={k} style={{ background: on ? '#F0FAF8' : 'transparent' }}>
-                    <th scope="row" style={{ textAlign: 'left', fontWeight: 600, padding: '12px 8px', borderBottom: '1px solid #EEF1F4' }}>
-                      {item.name}
-                    </th>
-                    {item.lv.map((v, ci) => {
-                      const c = cell(v);
-                      return (
-                        <td key={ci} style={{ textAlign: 'center', padding: '12px 8px', borderBottom: '1px solid #EEF1F4' }}>
-                          <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ display: 'inline-block', width: '16px', height: '16px', borderRadius: '50%', background: c.bg, border: c.bd, boxSizing: 'border-box' }} />
-                            <span style={{ fontSize: '11px', color: '#4A5563' }}>{c.label}</span>
-                          </span>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', fontSize: '12px', color: '#4A5563' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#0B7A70' }} />
-            구체적 원인
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ width: '12px', height: '12px', borderRadius: '50%', border: '2px solid #0B7A70', boxSizing: 'border-box' }} />
-            보통
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#C27413' }} />
-            전망으로만 언급(원인 아님)
-          </span>
-          <span>빈칸 = 언급 없음</span>
-        </div>
-      </section>
-
-      {/* Yearly Details Section */}
-      <section aria-label="연도별 상세" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <h2 style={{ margin: 0, fontSize: '19px', fontWeight: 700 }}>
-          연도별 상세 <span style={{ fontWeight: 500, color: '#6B7380', fontSize: '14px' }}>최신순</span>
-        </h2>
-        {details.map((d) => (
-          <article key={d.year} style={{ background: '#FFFFFF', border: d.border, borderRadius: '20px', padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {/* Track by Themes Matrix */}
+          <section aria-label="주제로 추적하기" style={{ background: '#FFFFFF', border: '1px solid #E3E7EC', borderRadius: '20px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '16px' }}>
-                <h3 style={{ margin: 0, fontSize: '22px', letterSpacing: '-0.02em', fontWeight: 700 }}>FY{d.year}</h3>
-                <span style={{ fontSize: '14px', color: '#4A5563' }}>
-                  매출 <b style={{ color: '#10161E', fontVariantNumeric: 'tabular-nums' }}>{d.rev}</b> <b style={{ color: d.revC, fontVariantNumeric: 'tabular-nums' }}>{d.revChg}</b>
-                </span>
-                <span style={{ fontSize: '14px', color: '#4A5563' }}>
-                  영업이익률 <b style={{ color: '#10161E', fontVariantNumeric: 'tabular-nums' }}>{d.margin}</b> <b style={{ color: d.mC, fontVariantNumeric: 'tabular-nums' }}>{d.mChg}</b>
-                </span>
+              <h2 style={{ margin: 0, fontSize: '19px', fontWeight: 700 }}>주제로 추적하기</h2>
+              <div role="group" aria-label="주제" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {Object.keys(TH).map((k) => {
+                  const on = k === focus;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      className="btn"
+                      onClick={() => setFocus(k)}
+                      style={{
+                        minHeight: '40px', padding: '0 14px', borderRadius: '999px',
+                        fontFamily: 'inherit', fontSize: '14px', fontWeight: 600, cursor: 'pointer',
+                        border: on ? '1px solid #10161E' : '1px solid #D5DBE1',
+                        background: on ? '#10161E' : '#FFFFFF',
+                        color: on ? '#FFFFFF' : '#26303C'
+                      }}
+                    >
+                      {TH[k].name}
+                    </button>
+                  );
+                })}
               </div>
-              <button
-                type="button"
-                onClick={onGoBriefing}
-                style={{ display: 'inline-flex', alignItems: 'center', minHeight: '40px', padding: '0 14px', borderRadius: '10px', background: '#10161E', color: '#FFFFFF', border: 0, fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
-              >
-                이 해 브리핑 보기
-              </button>
             </div>
-            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {d.items.map((x, idx) => (
-                <li key={idx} style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '12px 14px', borderRadius: '14px', background: x.bg }}>
-                  <span style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 600, padding: '3px 9px', borderRadius: '999px', background: '#0C1622', color: '#34E0C8' }}>
-                      {x.theme}
-                    </span>
-                    <span style={{ fontSize: '12px', fontWeight: 600, padding: '3px 9px', borderRadius: '999px', background: x.lvBg, color: x.lvFg }}>
-                      {x.level}
-                    </span>
-                    <span style={{ fontSize: '15px', fontWeight: 600 }}>{x.title}</span>
-                  </span>
-                  <span style={{ fontSize: '14px', lineHeight: 1.6, color: '#26303C' }}>“{x.quote}”</span>
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </section>
 
-      <p style={{ margin: 0, fontSize: '12px', color: '#4A5563', lineHeight: 1.6 }}>
-        데이터: 연도별 실적은 각 연도 연결 실적 발표 기준 · DART 사업보고서 ‘IV. 이사의 경영진단 및 분석의견’ 원문 인용 기준
-      </p>
+            {theme && (
+              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.6, background: '#F0FAF8', borderRadius: '12px', padding: '12px 14px' }}>
+                {theme.text}
+              </p>
+            )}
+
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse', fontSize: '14px' }}>
+                <thead>
+                  <tr>
+                    <th scope="col" style={{ textAlign: 'left', fontWeight: 500, color: '#4A5563', padding: '10px 8px', borderBottom: '1px solid #E3E7EC' }}>주제</th>
+                    {['FY2021', 'FY2022', 'FY2023', 'FY2024', 'FY2025'].map((y) => (
+                      <th key={y} scope="col" style={{ fontWeight: 600, padding: '10px 8px', borderBottom: '1px solid #E3E7EC', textAlign: 'center' }}>{y}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.keys(TH).map((k) => {
+                    const item = TH[k];
+                    const on = k === focus;
+                    return (
+                      <tr key={k} style={{ background: on ? '#F0FAF8' : 'transparent' }}>
+                        <th scope="row" style={{ textAlign: 'left', fontWeight: 600, padding: '12px 8px', borderBottom: '1px solid #EEF1F4' }}>
+                          {item.name}
+                        </th>
+                        {item.lv.map((v, ci) => {
+                          const c = cell(v);
+                          return (
+                            <td key={ci} style={{ textAlign: 'center', padding: '12px 8px', borderBottom: '1px solid #EEF1F4' }}>
+                              <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ display: 'inline-block', width: '16px', height: '16px', borderRadius: '50%', background: c.bg, border: c.bd, boxSizing: 'border-box' }} />
+                                <span style={{ fontSize: '11px', color: '#4A5563' }}>{c.label}</span>
+                              </span>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', fontSize: '12px', color: '#4A5563' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#0B7A70' }} />
+                구체적 원인
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ width: '12px', height: '12px', borderRadius: '50%', border: '2px solid #0B7A70', boxSizing: 'border-box' }} />
+                보통
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#C27413' }} />
+                전망으로만 언급(원인 아님)
+              </span>
+              <span>빈칸 = 언급 없음</span>
+            </div>
+          </section>
+
+          {/* Yearly Details Section */}
+          <section aria-label="연도별 상세" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <h2 style={{ margin: 0, fontSize: '19px', fontWeight: 700 }}>연도별 상세</h2>
+            {details.map((d) => (
+              <article key={d.year} style={{ background: '#FFFFFF', border: d.border, borderRadius: '20px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
+                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>FY{d.year}</h3>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', fontSize: '14px', fontVariantNumeric: 'tabular-nums' }}>
+                    <span>
+                      매출액 <strong>{d.rev}</strong>{' '}
+                      <span style={{ fontWeight: 700, color: d.revC }}>{d.revChg}</span>
+                    </span>
+                    <span>
+                      영업이익률 <strong>{d.margin}</strong>{' '}
+                      <span style={{ fontWeight: 700, color: d.mC }}>{d.mChg}</span>
+                    </span>
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
+                  {d.items.map((it, idx) => (
+                    <div key={idx} style={{ background: it.bg, borderRadius: '14px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ fontSize: '12px', fontWeight: 600, color: '#075F57' }}>{it.theme}</span>
+                        <span style={{ fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '999px', background: it.lvBg, color: it.lvFg }}>
+                          {it.level}
+                        </span>
+                      </div>
+                      <strong style={{ fontSize: '15px', color: '#10161E' }}>{it.title}</strong>
+                      <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: '#4A5563' }}>“{it.quote}”</p>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </section>
+        </>
+      ) : (
+        /* Numeric 5-Year Summary for Other TOP 20 Companies */
+        <>
+          <section aria-label="연도별 확정 실적 표" style={{ background: '#FFFFFF', border: '1px solid #E3E7EC', borderRadius: '20px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <h2 style={{ margin: 0, fontSize: '19px', fontWeight: 700 }}>{compName} 연도별 DART 확정 실적 ({unitLabel})</h2>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', minWidth: '580px', borderCollapse: 'collapse', fontSize: '14px' }}>
+                <thead>
+                  <tr style={{ color: '#4A5563', fontSize: '13px' }}>
+                    <th scope="col" style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #E3E7EC' }}>사업연도</th>
+                    <th scope="col" style={{ textAlign: 'right', padding: '10px 8px', borderBottom: '1px solid #E3E7EC' }}>매출액 ({unitLabel})</th>
+                    <th scope="col" style={{ textAlign: 'right', padding: '10px 8px', borderBottom: '1px solid #E3E7EC' }}>매출 증감률</th>
+                    <th scope="col" style={{ textAlign: 'right', padding: '10px 8px', borderBottom: '1px solid #E3E7EC' }}>영업이익 ({unitLabel})</th>
+                    <th scope="col" style={{ textAlign: 'right', padding: '10px 8px', borderBottom: '1px solid #E3E7EC' }}>영업이익률</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {YEARS.slice().reverse().map((y) => (
+                    <tr key={y.year}>
+                      <th scope="row" style={{ textAlign: 'left', padding: '12px 8px', borderBottom: '1px solid #EEF1F4', fontWeight: 700 }}>FY{y.year}</th>
+                      <td style={{ textAlign: 'right', padding: '12px 8px', borderBottom: '1px solid #EEF1F4', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{y.revText}{unitShort}</td>
+                      <td style={{ textAlign: 'right', padding: '12px 8px', borderBottom: '1px solid #EEF1F4', fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: (y.revChg ?? 0) >= 0 ? UP : DOWN }}>{sign(y.revChg, '%')}</td>
+                      <td style={{ textAlign: 'right', padding: '12px 8px', borderBottom: '1px solid #EEF1F4', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{y.opText}{unitShort}</td>
+                      <td style={{ textAlign: 'right', padding: '12px 8px', borderBottom: '1px solid #EEF1F4', fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: y.margin >= 0 ? '#075F57' : DOWN }}>{y.margin.toFixed(1)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section style={{ background: '#F8FAFC', border: '1px solid #E3E7EC', borderRadius: '18px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <strong style={{ fontSize: '15px', color: '#10161E' }}>5개년 공시 원문 키워드 추적 안내</strong>
+            <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.65, color: '#4A5563' }}>
+              {compName}의 5개년 재무 확정 수치는 OpenDART에서 자동 동기화되어 표시됩니다. 사업보고서 원문 기반의 연도별 주제 추적(설명 연대기)은 현재 핵심 5개사(삼성전자·SK하이닉스·현대차·LG에너지솔루션·알테오젠)에 우선 구축되어 있으며, 상단 기업 선택 버튼에서 바로 전환해 보실 수 있습니다.
+            </p>
+          </section>
+        </>
+      )}
     </main>
   );
 }
