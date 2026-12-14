@@ -80,7 +80,8 @@ class LLMClient:
             try:
                 res = await self._call_gemini(system_prompt, user_prompt)
                 if res:
-                    res["llm_model_used"] = "Google Gemini 1.5 Flash (Live API)"
+                    used_model = res.get("_model", "gemini-flash-latest")
+                    res["llm_model_used"] = f"Google Gemini ({used_model})"
                     return res
             except Exception as e:
                 print(f"[LLM] Gemini 호출 오류: {e}")
@@ -90,7 +91,7 @@ class LLMClient:
             try:
                 res = await self._call_openai(system_prompt, user_prompt)
                 if res:
-                    res["llm_model_used"] = "OpenAI GPT-4o (Live API)"
+                    res["llm_model_used"] = "OpenAI gpt-4o-mini (Live API)"
                     return res
             except Exception as e:
                 print(f"[LLM] OpenAI 호출 오류: {e}")

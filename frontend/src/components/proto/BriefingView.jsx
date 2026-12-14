@@ -289,20 +289,16 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
         hasQuote: true, quote: r.quote, src: `FY${briefingYear} 사업보고서 · IV. 이사의 경영진단 및 분석의견 · 문장 ${r.sid}`
       };
     }
-    if (targetMetric === 'operating_margin') {
-      const opReason = data.operating_profit?.reasons?.[0];
-      return {
-        q: t,
-        label: '계산 결과 · 참고 근거',
-        bg: '#E8EEFF',
-        fg: '#2A4CB0',
-        a: `${d.calc} 공시 원문에서는 이익률 자체보다 ${revLabel}과 영업이익 금액 변동을 중심으로 설명하고 있습니다.`,
-        hasQuote: Boolean(opReason),
-        quote: opReason ? opReason.quote : '',
-        src: opReason ? `FY${briefingYear} 사업보고서 · IV. 이사의 경영진단 및 분석의견 · 문장 ${opReason.sid}` : ''
-      };
-    }
-    return { q: t, label: '근거 미확인', bg: '#EEF1F4', fg: '#26303C', a: `검토한 공시 범위에서 ${d.label} 변화의 직접적인 설명을 확인하지 못했습니다.`, hasQuote: false, quote: '', src: '' };
+    return {
+      q: t,
+      label: '근거 미확인',
+      bg: '#EEF1F4',
+      fg: '#26303C',
+      a: `검토한 공시 범위(이사의 경영진단 및 분석의견, 사업의 내용)에서 ${d.label} 변화의 직접적인 설명을 확인하지 못했습니다.`,
+      hasQuote: false,
+      quote: '',
+      src: ''
+    };
   };
 
   const handleAsk = (text) => {
