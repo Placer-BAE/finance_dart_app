@@ -2,6 +2,31 @@ import React, { useState, useEffect } from 'react';
 import listedCompanies from '../../data/listedCompanies.json';
 import syncedDartData from '../../data/syncedDartData.json';
 
+const COMPANY_ALIASES = {
+  '네이버': ['naver', '035420'],
+  'naver': ['naver', '035420'],
+  '현대차': ['현대자동차', '005380'],
+  '기아차': ['기아', '000270'],
+  '하이닉스': ['sk하이닉스', '000660'],
+  'sk하이닉스': ['sk하이닉스', '000660'],
+  '엘지엔솔': ['lg에너지솔루션', '373220'],
+  'lg엔솔': ['lg에너지솔루션', '373220'],
+  '포스코': ['posco홀딩스', '005490'],
+  '포스코홀딩스': ['posco홀딩스', '005490'],
+  '케이티': ['kt', '030200'],
+  '케이티앤지': ['kt&g', '033780'],
+  '에스케이': ['sk', '034730'],
+  '엘지': ['lg', '003550'],
+  '엘지전자': ['lg전자', '066570'],
+  '엘지화학': ['lg화학', '051910'],
+  '씨제이': ['cj', '001040'],
+  '에이치엘비': ['hlb', '028300'],
+  '삼바': ['삼성바이오로직스', '207940'],
+  '삼전': ['삼성전자', '005930'],
+  '카뱅': ['카카오뱅크', '323410'],
+  '엔씨': ['엔씨소프트', '036570']
+};
+
 export default function MainView({ onSelectCompany, onGoTeam }) {
   const [q, setQ] = useState('');
   const [market, setMarket] = useState('kospi'); // 'kospi' or 'kosdaq'
@@ -13,14 +38,24 @@ export default function MainView({ onSelectCompany, onGoTeam }) {
   useEffect(() => {
     const query = (q || '').trim().toLowerCase();
     if (query.length >= 2) {
-      // 1. Instant local search in 4,021 Korean listed companies (runs in 0.001s, 100% works on Vercel)
-      const localMatches = listedCompanies
-        .filter(c => c.name.toLowerCase().includes(query) || c.code.includes(query))
-        .slice(0, 15)
-        .map(c => ({ corp_name: c.name, stock_code: c.code, corp_code: c.corp }));
+      const aliasTargets = COMPANY_ALIASES[query] || [];
+      // 1. Instant local search in 4,021 Korean listed companies (with Korean alias support)
+      const exactMatches = [];
+      const partialMatches = [];
+      for (const c of listedCompanies) {
+        const nameLower = (c.name || '').toLowerCase();
+        const code = c.code || '';
+        const isAlias = aliasTargets.some((t) => nameLower === t || code === t);
+        if (code === query || nameLower === query || isAlias) {
+          exactMatches.push({ corp_name: c.name, stock_code: c.code, corp_code: c.corp });
+        } else if (nameLower.includes(query) || code.includes(query)) {
+          partialMatches.push({ corp_name: c.name, stock_code: c.code, corp_code: c.corp });
+        }
+      }
+      const localMatches = [...exactMatches, ...partialMatches].slice(0, 15);
       setLiveMatches(localMatches);
 
-      // 2. Also query backend if available
+      // 2. Also query live search API
       const timer = setTimeout(async () => {
         try {
           setIsSearchingLive(true);
@@ -152,10 +187,10 @@ export default function MainView({ onSelectCompany, onGoTeam }) {
               </svg>
               <input
                 id="q"
-                type="search"
+                type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="예: 카카오, 하이브, 삼성전자, 035720"
+                placeholder="예: 카카오, 네이버, 하이브, 삼성전자, 035720"
                 style={{ flex: 1, border: 0, fontSize: '17px', fontFamily: 'inherit', color: '#10161E', background: 'transparent', minHeight: '52px', outline: 'none' }}
               />
               {q && (
@@ -405,7 +440,7 @@ export default function MainView({ onSelectCompany, onGoTeam }) {
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <span style={{ fontSize: '12px', color: '#4A5563' }}>
-                      {c.cause ? `대표 원인 · ${c.causeKind} (예시 문장)` : '대표 원인'}
+                      {c.cause ? `대표 원인 · ${c.causeKind}` : '대표 원인'}
                     </span>
                     <span style={{ fontSize: '14px', lineHeight: 1.5, color: '#10161E' }}>
                       {c.cause || '검토한 공시 범위에서 직접 원인을 확인하지 못했습니다'}

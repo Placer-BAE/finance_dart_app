@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { COMPANY_ALIASES } from './search.js';
 
 let companiesCache = null;
 
@@ -26,14 +27,23 @@ function findCompany(query, corpCodeParam) {
   }
   const q = (query || '').trim();
   if (!q) return null;
+  const qLower = q.toLowerCase();
+
+  const aliasTargets = (COMPANY_ALIASES[qLower] || []).map((t) => t.toLowerCase());
+  if (aliasTargets.length > 0) {
+    const byAlias = companies.find(
+      (c) => aliasTargets.includes((c.corp_name || '').toLowerCase()) || aliasTargets.includes(c.stock_code || '')
+    );
+    if (byAlias) return byAlias;
+  }
 
   const byStock = companies.find((c) => c.stock_code === q);
   if (byStock) return byStock;
 
-  const byExactName = companies.find((c) => c.corp_name === q);
+  const byExactName = companies.find((c) => (c.corp_name || '').toLowerCase() === qLower);
   if (byExactName) return byExactName;
 
-  const byPartial = companies.find((c) => c.corp_name && c.corp_name.includes(q));
+  const byPartial = companies.find((c) => c.corp_name && c.corp_name.toLowerCase().includes(qLower));
   if (byPartial) return byPartial;
 
   return null;

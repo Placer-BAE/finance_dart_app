@@ -220,8 +220,8 @@ export function getCompanySankeyData(company, liveData) {
         labels: {
           rev: '총 영업수익 (이자+수수료)',
           gross: '순이자·수수료이익',
-          cost: '이자비용 (Interest Expense)',
-          exp: '판관비·충당금·기타'
+          cost: '이자비용',
+          exp: '판관비·충당금'
         },
         revenue: totalInflow,
         revGrowth: `${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%`,
@@ -313,14 +313,14 @@ export default function IncomeStatementSankey({ company, liveData }) {
   }
 
   // SVG Geometry Settings
-  const width = 1000;
-  const height = 480;
+  const width = 1140;
+  const height = 510;
 
   // X Coordinates of Column Stages
   const X_SEGMENTS = 40;
-  const X_REV = 300;
-  const X_GROSS_COST = 530;
-  const X_OP_EXP = 760;
+  const X_REV = 310;
+  const X_GROSS_COST = 540;
+  const X_OP_EXP = 770;
   const X_NET_TAX = 960;
 
   const barWidth = 22;
@@ -453,7 +453,7 @@ export default function IncomeStatementSankey({ company, liveData }) {
       <div style={{ overflowX: 'auto', width: '100%', position: 'relative' }}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          style={{ width: '100%', minWidth: '880px', height: 'auto', display: 'block' }}
+          style={{ width: '100%', minWidth: '720px', height: 'auto', display: 'block' }}
         >
           <defs>
             {/* Gradients for ribbons */}
@@ -646,7 +646,7 @@ export default function IncomeStatementSankey({ company, liveData }) {
             </text>
           </g>
 
-          {/* Node 3: Cost of Revenue (매출원가) */}
+          {/* Node 3: Cost of Revenue (매출원가 / 이자비용) */}
           <g>
             <rect
               x={X_GROSS_COST}
@@ -656,10 +656,10 @@ export default function IncomeStatementSankey({ company, liveData }) {
               rx="4"
               fill="#F87171"
             />
-            <text x={X_GROSS_COST + barWidth + 8} y={costY + 16} fontSize="13" fontWeight="700" fill="#991B1B">
+            <text x={X_GROSS_COST + barWidth / 2} y={costY + costH + 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="#991B1B">
               {data.labels?.cost || '매출원가 (Cost of Revenue)'}
             </text>
-            <text x={X_GROSS_COST + barWidth + 8} y={costY + 34} fontSize="14" fontWeight="800" fill="#DC2626">
+            <text x={X_GROSS_COST + barWidth / 2} y={costY + costH + 35} textAnchor="middle" fontSize="14" fontWeight="800" fill="#DC2626">
               -{fmtVal(data.costOfRevenue)} <tspan fontSize="11" fontWeight="600" fill="#6B7380">({data.costPercent})</tspan>
             </text>
           </g>

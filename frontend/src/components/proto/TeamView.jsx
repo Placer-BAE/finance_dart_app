@@ -3,8 +3,8 @@ import React from 'react';
 export default function TeamView({ onBack }) {
   const members = [
     {
-      slot: '팀원 1 (이름 입력)',
-      role: 'PM · 기획 & 시나리오 설계 (팀장)',
+      slot: 'PM · 기획 리드',
+      role: '기획 & 시나리오 설계 (팀장)',
       tasks: [
         '문제 정의(일반 AI 환각 vs 금융 공시 신뢰성) 및 시장·경쟁·SWOT 분석',
         'Basic Flow / Alternative Flow 시나리오 중심 설계 총괄',
@@ -12,8 +12,8 @@ export default function TeamView({ onBack }) {
       ]
     },
     {
-      slot: '팀원 2 (이름 입력)',
-      role: '아키텍처 · 실행환경 & 비기능적 요구사항',
+      slot: '아키텍처 · 인프라 리드',
+      role: '실행환경 & 비기능적 요구사항',
       tasks: [
         'Vercel SPA + Vercel Serverless API + Render FastAPI 풀스택 아키텍처 설계',
         'Vercel 서울 리전(icn1) 고정 및 병렬 호출로 OpenDART 10초 타임아웃 해소',
@@ -21,8 +21,8 @@ export default function TeamView({ onBack }) {
       ]
     },
     {
-      slot: '팀원 3 (이름 입력)',
-      role: '데이터 · OpenDART API 파이프라인',
+      slot: '데이터 · OpenDART 리드',
+      role: 'OpenDART API 파이프라인',
       tasks: [
         '4,021개 상장사 corp_code 매핑 인덱스 구축 (listedCompanies.json)',
         'OpenDART fnlttSinglAcnt.json / list.json / document.xml 수집·파싱 및 확정 수치 계산',
@@ -30,8 +30,8 @@ export default function TeamView({ onBack }) {
       ]
     },
     {
-      slot: '팀원 4 (이름 입력)',
-      role: 'AI · RAG · 프롬프트 & 응답 검증',
+      slot: 'AI · RAG 검증 리드',
+      role: 'RAG · 프롬프트 & 응답 검증',
       tasks: [
         'DART 사업보고서 MD&A 원문 검색 RAG (Supabase pgvector + 인메모리 폴백)',
         '수치 계산 배제·원문 근거 강제 JSON 프롬프트 설계 (llm_client.py)',
@@ -39,8 +39,8 @@ export default function TeamView({ onBack }) {
       ]
     },
     {
-      slot: '팀원 5 (이름 입력)',
-      role: '프론트엔드 · UI/UX & 데이터 시각화',
+      slot: '프론트엔드 · 시각화 리드',
+      role: 'UI/UX & 데이터 시각화',
       tasks: [
         'React + Vite 실적 브리핑 대시보드 구현 (MainView · BriefingView · AnalysisView · TimelineView)',
         '순수 SVG 손익계산서 Sankey 흐름도 구현 (일반 기업 사업부문 + 금융지주사 전용 분기)',

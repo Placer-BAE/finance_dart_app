@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 from backend.models import (
     CompanyInfo,
@@ -200,39 +200,41 @@ def get_analytics_overview():
 # =========================================================================
 
 @app.get("/api/live/search")
-def live_search_companies(q: str = Query(..., description="기업명 또는 6자리 종목코드")):
+def live_search_companies(q: str = Query(..., description="기업명, 6자리 종목코드 또는 한글 별칭 (예: 네이버, 삼성전자)")):
     """국내 4,021개 상장사 검색 API"""
-    if not dart_fetcher.companies_cache:
-        dart_fetcher._load_companies()
-    
-    query = q.strip().lower()
-    matches = []
-    for c in (dart_fetcher.companies_cache or []):
-        if query in c["corp_name"].lower() or query == c["stock_code"]:
-            matches.append(c)
-            if len(matches) >= 15:
-                break
+    matches = dart_fetcher.search_companies(q, limit=15)
     return {"query": q, "total": len(matches), "companies": matches}
 
 
 @app.get("/api/live/briefing")
 async def get_live_briefing(
     query: str = Query(..., description="기업명 또는 종목코드 (예: 카카오, 하이브, 005930)"),
-    year: int = Query(2024, description="분석 대상 사업연도 (기본: 2024)")
+    year: int = Query(2025, description="분석 대상 사업연도 (기본: 2025, 미공시 시 전기 자동 폴백)"),
+    corp_code: Optional[str] = Query(None, description="선택: DART 8자리 고유번호")
 ):
     """
     OpenDART 실시간 수집 및 Gemini AI 브리핑 완전 자동화 엔드포인트:
-    1. 기업명/종목코드로 DART 8자리 법인코드 조회
+    1. 기업명/종목코드/corp_code로 DART 8자리 법인코드 조회
     2. OpenDART fnlttSinglAcnt.json 호출 -> 3개년 매출, 영업이익, 증감률 실시간 계산
     3. OpenDART document.xml 호출 -> 사업보고서 MD&A 원문 텍스트 추출
     4. Google Gemini Live API 호출 -> 핵심 실적 원인, 헤드라인, 총평, 전망 실시간 분석
     """
-    comp = dart_fetcher.find_company(query)
+    comp = dart_fetcher.find_company(query, corp_code=corp_code)
     if not comp:
         raise HTTPException(status_code=404, detail=f"'{query}'에 해당하는 상장사를 찾을 수 없습니다.")
 
-    # 1. DART 재무제표 수집
-    fin_res = dart_fetcher.get_financials(comp["corp_code"], bsns_year=year)
+    # 1. DART 재무제표 수집 (요청 연도 미공시 시 직전 연도 자동 폴백)
+    actual_year = year
+    fin_res = dart_fetcher.get_financials(comp["corp_code"], bsns_year=actual_year)
+    if fin_res.get("status") != "000" or not fin_res.get("financials") or (
+        fin_res["financials"]["revenue"]["current"] == 0 and fin_res["financials"]["operating_profit"]["current"] == 0
+    ):
+        fallback_year = 2024 if year == 2025 else year - 1
+        attempt = dart_fetcher.get_financials(comp["corp_code"], bsns_year=fallback_year)
+        if attempt.get("status") == "000" and attempt.get("financials"):
+            fin_res = attempt
+            actual_year = fallback_year
+
     if fin_res.get("status") != "000" or not fin_res.get("financials"):
         raise HTTPException(
             status_code=400,
@@ -241,10 +243,11 @@ async def get_live_briefing(
     fin = fin_res["financials"]
 
     # 2. DART 사업보고서 원문 발췌
-    mda = dart_fetcher.get_latest_report_mda(comp["corp_code"], bsns_year=year)
+    mda = dart_fetcher.get_latest_report_mda(comp["corp_code"], bsns_year=actual_year)
     mda_text = mda["mda_text"] if mda else "DART 공시 원문 수집 완료"
 
     # 3. Gemini LLM 프롬프트
+    rev_label = fin.get("revenue_label", "매출액")
     system_prompt = (
         "당신은 대한민국 최고 수준의 기업 공시 및 재무제표 분석 전문 수석 애널리스트입니다.\n"
         "제공된 DART 확정 재무제표와 사업보고서 원문(이사의 경영진단 및 분석의견)에 근거하여 "
@@ -253,8 +256,8 @@ async def get_live_briefing(
     user_prompt = f"""
 [분석 대상 기업]
 - 기업명: {comp['corp_name']} (종목코드: {comp['stock_code']}, DART법인코드: {comp['corp_code']})
-- 사업연도: {year}년
-- 매출액: {fin['revenue']['current']:,}원 (YoY 증감률: {fin['revenue']['growth_rate']:+.2f}%)
+- 사업연도: {actual_year}년
+- {rev_label}: {fin['revenue']['current']:,}원 (YoY 증감률: {fin['revenue']['growth_rate']:+.2f}%)
 - 영업이익: {fin['operating_profit']['current']:,}원 (YoY 증감률: {fin['operating_profit']['growth_rate']:+.2f}%)
 - 영업이익률: {fin['operating_margin']['current']:.2f}% (변동폭: {fin['operating_margin']['diff_pp']:+.2f}%p)
 
@@ -273,8 +276,8 @@ async def get_live_briefing(
     ai_res = await llm_client._call_gemini(system_prompt, user_prompt)
     if not ai_res:
         ai_res = {
-            "headline": f"{comp['corp_name']} {year}년 실적 공시 분석",
-            "summary": f"{comp['corp_name']}의 {year}년 매출액은 {fin['revenue']['current']:,}원으로 전년 대비 {fin['revenue']['growth_rate']:+.2f}% 변동했습니다.",
+            "headline": f"{comp['corp_name']} {actual_year}년 실적 공시 분석",
+            "summary": f"{comp['corp_name']}의 {actual_year}년 {rev_label}은 {fin['revenue']['current']:,}원으로 전년 대비 {fin['revenue']['growth_rate']:+.2f}% 변동했습니다.",
             "reasons": ["DART 확정 재무제표 수치 연동 완료"],
             "segment_analysis": ["사업부문별 상세 내역 공시 참조"],
             "outlook": "안정적인 사업 운영 및 차기 분기 실적 점검 필요",
@@ -283,12 +286,13 @@ async def get_live_briefing(
 
     return {
         "status": "success",
+        "source": "opendart_live",
         "company": comp,
-        "year": year,
+        "year": actual_year,
         "financials": fin,
         "filing_info": {
             "rcept_no": mda["rcept_no"] if mda else None,
-            "report_nm": mda["report_nm"] if mda else f"{year}년 사업보고서"
+            "report_nm": mda["report_nm"] if mda else f"{actual_year}년 사업보고서"
         },
         "analysis": ai_res,
         "llm_model": ai_res.get("_model", "Google Gemini Live API")

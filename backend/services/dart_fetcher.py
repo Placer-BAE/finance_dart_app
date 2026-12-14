@@ -7,6 +7,32 @@ import re
 import xml.etree.ElementTree as ET
 from typing import Dict, Any, Optional, List
 
+COMPANY_ALIASES: Dict[str, List[str]] = {
+    "네이버": ["NAVER", "035420"],
+    "naver": ["NAVER", "035420"],
+    "현대차": ["현대자동차", "005380"],
+    "기아차": ["기아", "000270"],
+    "하이닉스": ["SK하이닉스", "000660"],
+    "sk하이닉스": ["SK하이닉스", "000660"],
+    "엘지엔솔": ["LG에너지솔루션", "373220"],
+    "lg엔솔": ["LG에너지솔루션", "373220"],
+    "포스코": ["POSCO홀딩스", "005490"],
+    "포스코홀딩스": ["POSCO홀딩스", "005490"],
+    "케이티": ["KT", "030200"],
+    "케이티앤지": ["KT&G", "033780"],
+    "에스케이": ["SK", "034730"],
+    "엘지": ["LG", "003550"],
+    "엘지전자": ["LG전자", "066570"],
+    "엘지화학": ["LG화학", "051910"],
+    "씨제이": ["CJ", "001040"],
+    "에이치엘비": ["HLB", "028300"],
+    "삼바": ["삼성바이오로직스", "207940"],
+    "삼전": ["삼성전자", "005930"],
+    "카뱅": ["카카오뱅크", "323410"],
+    "엔씨": ["엔씨소프트", "036570"],
+}
+
+
 class OpenDartFetcher:
     def __init__(self, api_key: Optional[str] = None):
         self.api_key = api_key or os.getenv("OPENDART_API_KEY", "")
@@ -21,30 +47,53 @@ class OpenDartFetcher:
             with open(path, "r", encoding="utf-8") as f:
                 self.companies_cache = json.load(f)
 
-    def find_company(self, query: str) -> Optional[Dict[str, str]]:
-        """기업명 또는 6자리 종목코드로 기업 정보 검색"""
+    def search_companies(self, query: str, limit: int = 15) -> List[Dict[str, str]]:
+        """기업명, 종목코드, 한글 별칭으로 상장사 검색"""
+        if not self.companies_cache:
+            self._load_companies()
+        if not self.companies_cache:
+            return []
+
+        q = (query or "").strip().lower()
+        if not q:
+            return []
+
+        alias_targets = [t.lower() for t in COMPANY_ALIASES.get(q, [])]
+        exact: List[Dict[str, str]] = []
+        partial: List[Dict[str, str]] = []
+        seen = set()
+
+        for c in self.companies_cache:
+            corp_code = c.get("corp_code", "")
+            name_lower = (c.get("corp_name") or "").lower()
+            stock = c.get("stock_code") or ""
+            is_alias = any(t == name_lower or t == stock for t in alias_targets)
+
+            if stock == q or name_lower == q or is_alias:
+                if corp_code not in seen:
+                    seen.add(corp_code)
+                    exact.append(c)
+            elif q in name_lower or q in stock:
+                if corp_code not in seen:
+                    seen.add(corp_code)
+                    partial.append(c)
+
+        return (exact + partial)[:limit]
+
+    def find_company(self, query: str, corp_code: Optional[str] = None) -> Optional[Dict[str, str]]:
+        """기업명, 종목코드, corp_code, 한글 별칭으로 기업 정보 검색"""
         if not self.companies_cache:
             self._load_companies()
             if not self.companies_cache:
                 return None
 
-        q = query.strip()
-        # 1. 종목코드 일치 검색
-        for c in self.companies_cache:
-            if c.get("stock_code") == q:
-                return c
+        if corp_code:
+            for c in self.companies_cache:
+                if c.get("corp_code") == corp_code:
+                    return c
 
-        # 2. 기업명 완전 일치 검색
-        for c in self.companies_cache:
-            if c.get("corp_name") == q:
-                return c
-
-        # 3. 기업명 부분 일치 검색
-        for c in self.companies_cache:
-            if q in c.get("corp_name"):
-                return c
-
-        return None
+        matches = self.search_companies(query, limit=1)
+        return matches[0] if matches else None
 
     def get_financials(self, corp_code: str, bsns_year: int = 2024, reprt_code: str = "11011") -> Dict[str, Any]:
         """단일회사 주요계정 수집 (연결재무제표 CFS 우선, 없으면 개별 OFS)"""
@@ -81,9 +130,12 @@ class OpenDartFetcher:
         rows = data.get("list", [])
         cfs_rows = [r for r in rows if r.get("fs_div") == "CFS"]
         target_rows = cfs_rows if cfs_rows else rows
+        result["fs_div"] = "CFS" if cfs_rows else "OFS"
 
         interest_inc = {"current": 0, "prior": 0}
+        interest_exp = {"current": 0, "prior": 0}
         net_interest = {"current": 0, "prior": 0}
+        net_fee = {"current": 0, "prior": 0}
         insurance_inc = {"current": 0, "prior": 0}
 
         for r in target_rows:
@@ -98,9 +150,15 @@ class OpenDartFetcher:
             elif nm == "이자수익" and interest_inc["current"] == 0:
                 interest_inc["current"] = thstrm
                 interest_inc["prior"] = frmtrm
+            elif nm == "이자비용" and interest_exp["current"] == 0:
+                interest_exp["current"] = thstrm
+                interest_exp["prior"] = frmtrm
             elif "순이자손익" in nm and net_interest["current"] == 0:
                 net_interest["current"] = thstrm
                 net_interest["prior"] = frmtrm
+            elif "순수수료손익" in nm and net_fee["current"] == 0:
+                net_fee["current"] = thstrm
+                net_fee["prior"] = frmtrm
             elif "보험료수익" in nm and insurance_inc["current"] == 0:
                 insurance_inc["current"] = thstrm
                 insurance_inc["prior"] = frmtrm
@@ -129,6 +187,14 @@ class OpenDartFetcher:
                 result["revenue"]["prior"] = insurance_inc["prior"]
                 result["revenue_label"] = "보험료수익"
                 result["is_financial"] = True
+
+        if result["is_financial"]:
+            result["financial_details"] = {
+                "interest_income": interest_inc["current"],
+                "interest_expense": interest_exp["current"],
+                "net_interest_income": net_interest["current"],
+                "net_fee_income": net_fee["current"],
+            }
 
         # 증감률 및 마진율 계산
         def calc_growth(curr, prior):

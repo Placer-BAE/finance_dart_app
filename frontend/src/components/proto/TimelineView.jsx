@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 
-export default function TimelineView({ onGoBriefing }) {
+export default function TimelineView({ company, onGoBriefing }) {
   const [focus, setFocus] = useState('mem');
+  const isOtherCompany = company && company.code && company.code !== '005930';
 
   const UP = '#D9293F', DOWN = '#2459D6';
   const YEARS = [
@@ -141,6 +142,20 @@ export default function TimelineView({ onGoBriefing }) {
 
   return (
     <main style={{ maxWidth: '1240px', margin: '0 auto', padding: '28px 24px 56px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {isOtherCompany && (
+        <div style={{ background: '#FFF8EB', border: '1px solid #F5D59C', borderRadius: '14px', padding: '14px 18px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', fontSize: '14px', color: '#7A4304' }}>
+          <span>
+            현재 선택된 기업은 <strong>{company.name} ({company.code})</strong>이며, 5개년 설명 연대기는 현재 <strong>삼성전자(FY2021–FY2025)</strong> 시범 구축본을 표시하고 있습니다.
+          </span>
+          <button
+            type="button"
+            onClick={onGoBriefing}
+            style={{ border: 0, background: '#10161E', color: '#FFFFFF', borderRadius: '8px', padding: '6px 12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            {company.name} 브리핑으로 돌아가기
+          </button>
+        </div>
+      )}
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <button

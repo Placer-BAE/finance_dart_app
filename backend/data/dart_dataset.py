@@ -54,24 +54,24 @@ FINANCIAL_DATA: Dict[str, Dict[int, FinancialYearData]] = {
         2021: FinancialYearData(year=2021, revenue=2796048, operating_profit=516339, net_profit=399074, operating_margin=18.47),
         2022: FinancialYearData(year=2022, revenue=3022314, operating_profit=433766, net_profit=556541, operating_margin=14.35),
         2023: FinancialYearData(year=2023, revenue=2589355, operating_profit=65670, net_profit=154871, operating_margin=2.54),
-        2024: FinancialYearData(year=2024, revenue=3058000, operating_profit=356000, net_profit=342000, operating_margin=11.64),
-        2025: FinancialYearData(year=2025, revenue=3324000, operating_profit=428000, net_profit=385000, operating_margin=12.88),
+        2024: FinancialYearData(year=2024, revenue=3008709, operating_profit=327260, net_profit=344514, operating_margin=10.88),
+        2025: FinancialYearData(year=2025, revenue=3336059, operating_profit=436011, net_profit=452068, operating_margin=13.07),
     },
     # 현대자동차 (00164779)
     "00164779": {
         2021: FinancialYearData(year=2021, revenue=1176106, operating_profit=66789, net_profit=56931, operating_margin=5.68),
         2022: FinancialYearData(year=2022, revenue=1425275, operating_profit=98198, net_profit=79836, operating_margin=6.89),
         2023: FinancialYearData(year=2023, revenue=1626636, operating_profit=151269, net_profit=122723, operating_margin=9.30),
-        2024: FinancialYearData(year=2024, revenue=1752000, operating_profit=152400, net_profit=119000, operating_margin=8.70),
-        2025: FinancialYearData(year=2025, revenue=1865000, operating_profit=161200, net_profit=131000, operating_margin=8.64),
+        2024: FinancialYearData(year=2024, revenue=1752277, operating_profit=142437, net_profit=119000, operating_margin=8.13),
+        2025: FinancialYearData(year=2025, revenue=1862545, operating_profit=114679, net_profit=103648, operating_margin=6.16),
     },
     # SK하이닉스 (00164742)
     "00164742": {
         2021: FinancialYearData(year=2021, revenue=429978, operating_profit=124103, net_profit=96162, operating_margin=28.86),
         2022: FinancialYearData(year=2022, revenue=446481, operating_profit=68094, net_profit=22416, operating_margin=15.25),
         2023: FinancialYearData(year=2023, revenue=327657, operating_profit=-77303, net_profit=-91375, operating_margin=-23.59),
-        2024: FinancialYearData(year=2024, revenue=661900, operating_profit=234600, net_profit=197800, operating_margin=35.44),
-        2025: FinancialYearData(year=2025, revenue=784500, operating_profit=312000, net_profit=258000, operating_margin=39.77),
+        2024: FinancialYearData(year=2024, revenue=661930, operating_profit=234673, net_profit=197800, operating_margin=35.45),
+        2025: FinancialYearData(year=2025, revenue=971467, operating_profit=472063, net_profit=429479, operating_margin=48.59),
     },
     # LG에너지솔루션 (01515325)
     "01515325": {
@@ -105,18 +105,18 @@ DART_DISCLOSURE_CHUNKS = [
         "stock_code": "005930",
         "fiscal_year": 2025,
         "report_nm": "사업보고서 (2025.12)",
-        "rcept_no": "20260317000912",
-        "rcept_dt": "2026-03-17",
+        "rcept_no": "20260310002820",
+        "rcept_dt": "2026-03-10",
         "section_nm": "제2부 II. 이사의 경영진단 및 분석의견 - 2. 사업부문별 영업실적 및 전망",
-        "dart_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000912",
+        "dart_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260310002820",
         "content": (
-            "2025년 연결기준 매출액은 332조 4,000억원으로 전년 대비 8.7% 증가하였으며, "
-            "영업이익은 42조 8,000억원으로 20.2% 증가하였습니다. "
+            "2025년 연결기준 매출액은 333조 6,059억원으로 전년 대비 10.88% 증가하였으며, "
+            "영업이익은 43조 6,011억원으로 33.23% 증가하였습니다. "
             "DS 부문에서 HBM3E 8단 및 12단 납품 본격화와 1c 나노 선단 D램 공정 전환 수율 안정화로 메모리 고수익 체제를 확립하였으며, "
             "파운드리 부문의 첨단 GAA 2나노 공정 수주 확대와 온디바이스 AI 갤럭시 S25 시리즈의 글로벌 판매 확대로 "
             "전 사업부문의 고른 수익성 개선이 나타났습니다."
         ),
-        "keywords": ["HBM3E", "1c 나노", "2나노 GAA", "갤럭시 S25", "영업이익 42조"]
+        "keywords": ["HBM3E", "1c 나노", "2나노 GAA", "갤럭시 S25", "영업이익 43.6조"]
     },
     # [0-1] 현대자동차 2025 사업보고서 - MD&A
     {

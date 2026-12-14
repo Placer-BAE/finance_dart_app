@@ -17,10 +17,13 @@ export default function AnalysisView({ onGoBriefing }) {
     return {
       name, code, mk,
       rev: fRev,
+      rd: fRd,
       revC: fRd > 0 ? UP : fRd < 0 ? DOWN : NA,
       op: fOp,
+      od: fOd,
       opC: fOd > 0 ? UP : fOd < 0 ? DOWN : NA,
       mg: fMg,
+      md: fMd,
       mgC: fMd > 0 ? UP : fMd < 0 ? DOWN : NA,
       cause: cause || '직접 원인 미확인'
     };
@@ -50,6 +53,21 @@ export default function AnalysisView({ onGoBriefing }) {
   ];
 
   const rows = market === 'all' ? ALL : ALL.filter((r) => r.mk === (market === 'kospi' ? '코스피' : '코스닥'));
+
+  const revValid = ALL.filter((r) => r.rd !== 0);
+  const revUp = revValid.filter((r) => r.rd > 0);
+  const revUpKospi = revUp.filter((r) => r.mk === '코스피').length;
+  const revUpKosdaq = revUp.filter((r) => r.mk === '코스닥').length;
+  const revPct = revValid.length ? ((revUp.length / revValid.length) * 100).toFixed(1) : '0.0';
+
+  const opValid = ALL.filter((r) => r.od !== 0);
+  const opUp = opValid.filter((r) => r.od > 0);
+  const opTurnaround = opUp.filter((r) => String(r.op).includes('흑자전환')).length;
+  const opPct = opValid.length ? ((opUp.length / opValid.length) * 100).toFixed(1) : '0.0';
+
+  const mgValid = ALL.filter((r) => r.md !== 0);
+  const mgUp = mgValid.filter((r) => r.md > 0);
+  const mgPct = mgValid.length ? ((mgUp.length / mgValid.length) * 100).toFixed(1) : '0.0';
 
   const X = (v) => Math.round(70 + ((Math.min(v, 59) + 30) / 90) * 1030);
   const Y = (v) => Math.round(30 + ((28 - v) / 44) * 280);
@@ -115,37 +133,39 @@ export default function AnalysisView({ onGoBriefing }) {
         <div style={{ background: '#FFFFFF', border: '1px solid #E3E7EC', borderRadius: '20px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <span style={{ fontSize: '14px', color: '#4A5563' }}>매출이 늘어난 기업</span>
           <span style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '40px', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>13</span>
-            <span style={{ fontSize: '16px', color: '#4A5563' }}>/ 19곳</span>
+            <span style={{ fontSize: '40px', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>{revUp.length}</span>
+            <span style={{ fontSize: '16px', color: '#4A5563' }}>/ {revValid.length}곳</span>
           </span>
           <div style={{ height: '8px', borderRadius: '4px', background: '#E3E7EC', overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: '68.4%', background: '#0C1622', borderRadius: '4px' }} />
+            <div style={{ height: '100%', width: `${revPct}%`, background: '#0C1622', borderRadius: '4px' }} />
           </div>
-          <span style={{ fontSize: '13px', color: '#26303C' }}>코스피 7곳 · 코스닥 6곳 (삼천당제약 제외)</span>
+          <span style={{ fontSize: '13px', color: '#26303C' }}>코스피 {revUpKospi}곳 · 코스닥 {revUpKosdaq}곳 (연동 확정 {revValid.length}곳 기준)</span>
         </div>
 
         <div style={{ background: '#FFFFFF', border: '1px solid #E3E7EC', borderRadius: '20px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <span style={{ fontSize: '14px', color: '#4A5563' }}>영업이익이 개선된 기업</span>
           <span style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '40px', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>14</span>
-            <span style={{ fontSize: '16px', color: '#4A5563' }}>/ 18곳</span>
+            <span style={{ fontSize: '40px', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>{opUp.length}</span>
+            <span style={{ fontSize: '16px', color: '#4A5563' }}>/ {opValid.length}곳</span>
           </span>
           <div style={{ height: '8px', borderRadius: '4px', background: '#E3E7EC', overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: '77.8%', background: '#0C1622', borderRadius: '4px' }} />
+            <div style={{ height: '100%', width: `${opPct}%`, background: '#0C1622', borderRadius: '4px' }} />
           </div>
-          <span style={{ fontSize: '13px', color: '#26303C' }}>흑자전환 4곳 포함 (방향 미확인 제외)</span>
+          <span style={{ fontSize: '13px', color: '#26303C' }}>
+            {opTurnaround > 0 ? `흑자전환 ${opTurnaround}곳 포함 ` : ''}(확정 비교 가능 {opValid.length}곳 기준)
+          </span>
         </div>
 
         <div style={{ background: '#FFFFFF', border: '1px solid #E3E7EC', borderRadius: '20px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <span style={{ fontSize: '14px', color: '#4A5563' }}>영업이익률이 좋아진 기업</span>
           <span style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '40px', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>10</span>
-            <span style={{ fontSize: '16px', color: '#4A5563' }}>/ 13곳</span>
+            <span style={{ fontSize: '40px', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>{mgUp.length}</span>
+            <span style={{ fontSize: '16px', color: '#4A5563' }}>/ {mgValid.length}곳</span>
           </span>
           <div style={{ height: '8px', borderRadius: '4px', background: '#E3E7EC', overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: '76.9%', background: '#0C1622', borderRadius: '4px' }} />
+            <div style={{ height: '100%', width: `${mgPct}%`, background: '#0C1622', borderRadius: '4px' }} />
           </div>
-          <span style={{ fontSize: '13px', color: '#26303C' }}>이익률 비교가 가능한 13곳 기준</span>
+          <span style={{ fontSize: '13px', color: '#26303C' }}>이익률 비교가 가능한 {mgValid.length}곳 기준</span>
         </div>
       </div>
 

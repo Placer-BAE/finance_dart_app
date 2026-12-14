@@ -199,7 +199,9 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
         Math.max(0.5, liveData.financials.operating_profit.prior / 1e12),
         Math.max(0.5, liveData.financials.operating_profit.current / 1e12)
       ],
-      template: '회사가 공시한 영업이익 증가 요인',
+      template: liveData.financials.operating_profit.growth_rate >= 0
+        ? '회사가 공시한 영업이익 증가 요인'
+        : '회사가 공시한 영업이익 감소 요인',
       calc: `${compName}의 당기 영업이익은 ${fmtCurrency(liveData.financials.operating_profit.prior, true)}에서 ${fmtCurrency(liveData.financials.operating_profit.current, true)}으로 ${liveData.financials.operating_profit.growth_rate > 0 ? '+' : ''}${liveData.financials.operating_profit.growth_rate}% 변동했습니다 (DART 연결 확정치 계산 결과).`,
       reasons: (liveData.analysis.reasons || []).map((r, i) => ({
         id: `lro${i}`,
@@ -255,8 +257,12 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
 
   const data = dynamicData || (compCode === '005930' ? staticData : pendingData);
 
+  const briefingYear = liveData?.year || 2025;
+  const rceptNo = liveData?.filing_info?.rcept_no || (compCode === '005930' ? '20260310002820' : null);
+  const dartUrl = rceptNo ? `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${rceptNo}` : 'https://dart.fss.or.kr/';
+
   const UP = '#FF6B7D', DOWN = '#6EA2FF';
-  const YL = ['20', '21', '22', '23', '24'];
+  const YL = [briefingYear - 4, briefingYear - 3, briefingYear - 2, briefingYear - 1, briefingYear].map((y) => String(y).slice(-2));
   const keys = ['revenue', 'operating_profit', 'operating_margin'];
 
   const currentData = data[metric] || data['revenue'];
@@ -268,7 +274,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
       return { q: t, label: '답변하지 않음', bg: '#EEF1F4', fg: '#26303C', a: '매수·매도 판단이나 주가 전망에는 답하지 않습니다. 이 브리핑의 실적 변화와 공시 근거에 대해 물어봐 주세요.', hasQuote: false, quote: '', src: '' };
     }
     if (/하이닉스|LG|현대|기아|2023|2022|2021/.test(t) && !new RegExp(compName).test(t)) {
-      return { q: t, label: '범위 밖 질문', bg: '#EEF1F4', fg: '#26303C', a: `이 질의응답은 ${compName} FY2025 사업보고서 범위에서만 답합니다. 다른 기업이나 연도는 해당 브리핑에서 확인해 주세요.`, hasQuote: false, quote: '', src: '' };
+      return { q: t, label: '범위 밖 질문', bg: '#EEF1F4', fg: '#26303C', a: `이 질의응답은 ${compName} FY${briefingYear} 사업보고서 범위에서만 답합니다. 다른 기업이나 연도는 해당 브리핑에서 확인해 주세요.`, hasQuote: false, quote: '', src: '' };
     }
     const targetMetric = /이익률/.test(t) ? 'operating_margin' : /영업이익/.test(t) ? 'operating_profit' : 'revenue';
     const d = data[targetMetric];
@@ -280,7 +286,20 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
       return {
         q: t, label: '근거 확인 · 자동 검증', bg: '#E3F5F2', fg: '#075F57',
         a: `${d.template}: ${r.factor}${d.reasons.length > 1 ? ` 외 ${d.reasons.length - 1}건` : ''}`,
-        hasQuote: true, quote: r.quote, src: `FY2025 사업보고서 · IV. 이사의 경영진단 및 분석의견 · 문장 ${r.sid}`
+        hasQuote: true, quote: r.quote, src: `FY${briefingYear} 사업보고서 · IV. 이사의 경영진단 및 분석의견 · 문장 ${r.sid}`
+      };
+    }
+    if (targetMetric === 'operating_margin') {
+      const opReason = data.operating_profit?.reasons?.[0];
+      return {
+        q: t,
+        label: '계산 결과 · 참고 근거',
+        bg: '#E8EEFF',
+        fg: '#2A4CB0',
+        a: `${d.calc} 공시 원문에서는 이익률 자체보다 ${revLabel}과 영업이익 금액 변동을 중심으로 설명하고 있습니다.`,
+        hasQuote: Boolean(opReason),
+        quote: opReason ? opReason.quote : '',
+        src: opReason ? `FY${briefingYear} 사업보고서 · IV. 이사의 경영진단 및 분석의견 · 문장 ${opReason.sid}` : ''
       };
     }
     return { q: t, label: '근거 미확인', bg: '#EEF1F4', fg: '#26303C', a: `검토한 공시 범위에서 ${d.label} 변화의 직접적인 설명을 확인하지 못했습니다.`, hasQuote: false, quote: '', src: '' };
@@ -324,7 +343,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
 
   const handleCopyCitation = () => {
     if (!activeEvidence) return;
-    const txt = `“${activeEvidence.quote}” — ${compName} FY2025 사업보고서, IV. 이사의 경영진단 및 분석의견 (DART 공시 인용)`;
+    const txt = `“${activeEvidence.quote}” — ${compName} FY${briefingYear} 사업보고서, IV. 이사의 경영진단 및 분석의견 (DART 공시 인용)`;
     try {
       navigator.clipboard.writeText(txt);
       setCopied(true);
@@ -372,6 +391,10 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
         { quote: `“영업이익률 ${data.operating_margin.current}”`, calc: `${data.operating_margin.current} (${data.operating_margin.delta})`, result: '일치', ref: '이익률 기준', metricKey: 'operating_margin', rId: firstOpId }
       ];
 
+  const checkMatchCount = checks.filter((c) => c.result === '일치').length;
+  const checkNaCount = checks.filter((c) => c.result === '대조 불가').length;
+  const checkMismatchCount = checks.filter((c) => c.result === '불일치').length;
+
   const matrixThemes = [
     { theme: '메모리 가격', cells: [{ v: 3 }, { v: 2 }, { v: 3 }, { v: 3 }, { v: 3 }] },
     { theme: '서버·AI 수요', cells: [{ v: 2 }, { v: 0 }, { v: 1 }, { v: 3 }, { v: 3 }] },
@@ -380,9 +403,9 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
 
   const outOfScopeChip = compName === 'SK하이닉스' ? '현대차 실적은 어때?' : 'SK하이닉스 실적은 어때?';
   const chips = [
-    '매출이 왜 늘었어?',
-    '영업이익은 얼마나 늘었어?',
-    '영업이익률이 왜 올랐어?',
+    `${revLabel}이 왜 변동했어?`,
+    '영업이익은 얼마나 변했어?',
+    '영업이익률이 왜 변했어?',
     '내년에도 실적이 오를까?',
     outOfScopeChip
   ];
@@ -421,7 +444,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
                   FY{(liveData?.year || 2025) - 1}와 비교
                 </span>
                 <span style={{ padding: '4px 10px', borderRadius: '999px', background: 'rgba(52,224,200,0.15)', color: '#7FF0DF' }}>
-                  접수번호 {liveData?.filing_info?.rcept_no || '20260317000912'}
+                  {rceptNo ? `접수번호 ${rceptNo}` : 'DART 사업보고서 기준'}
                 </span>
               </div>
             </div>
@@ -547,7 +570,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
                         {d.current}
                       </span>
                       <span style={{ fontSize: '16px', fontWeight: 700, color: color, fontVariantNumeric: 'tabular-nums' }}>
-                        ▲ {d.delta} <span style={{ fontSize: '13px', fontWeight: 500, color: '#93A6B8' }}>{d.sub}</span>
+                        {d.dir === 'down' ? '▼' : '▲'} {d.delta} <span style={{ fontSize: '13px', fontWeight: 500, color: '#93A6B8' }}>{d.sub}</span>
                       </span>
                     </span>
 
@@ -745,7 +768,9 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
                   원문에 쓰인 숫자를 재무제표로 직접 계산한 값과 비교합니다. 같은 지표·기간·기준일 때만 대조합니다.
                 </p>
               </div>
-              <span style={{ fontSize: '14px', fontWeight: 600 }}>3개 일치 · 1개 대조 불가 · 불일치 0</span>
+              <span style={{ fontSize: '14px', fontWeight: 600 }}>
+                {checkMatchCount}개 일치 · {checkNaCount}개 대조 불가 · 불일치 {checkMismatchCount}
+              </span>
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', fontSize: '14px' }}>
@@ -796,7 +821,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>이 브리핑에 질문하기</h3>
               <p style={{ margin: 0, fontSize: '13px', color: '#4A5563' }}>
-                {compName} FY2025 사업보고서의 검토 범위 안에서만 답합니다. 수치는 계산값으로, 원인은 공시 문장과 함께 답합니다.
+                {compName} FY{briefingYear} 사업보고서의 검토 범위 안에서만 답합니다. 수치는 계산값으로, 원인은 공시 문장과 함께 답합니다.
               </p>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -861,58 +886,73 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
           {/* Chronicle Preview */}
           <section id="chronicle" aria-label="설명 연대기 미리보기" style={{ background: '#0C1622', color: '#EAF1F7', borderRadius: '20px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>설명 연대기 미리보기</h3>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
+                {compCode === '005930' ? '설명 연대기 미리보기' : `${compName} 설명 연대기 안내`}
+              </h3>
               <button
                 type="button"
                 onClick={onGoTimeline}
                 style={{ display: 'inline-flex', alignItems: 'center', minHeight: '40px', padding: '0 14px', borderRadius: '10px', background: 'rgba(255,255,255,0.1)', color: '#EAF1F7', border: 0, fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}
               >
-                5년 연대기 보기 →
+                {compCode === '005930' ? '5년 연대기 보기 →' : '삼성전자 5년 시범 연대기 보기 →'}
               </button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
-              <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <span style={{ fontSize: '12px', fontWeight: 600, color: '#34E0C8' }}>반복</span>
-                <span style={{ fontSize: '15px', lineHeight: 1.5 }}>‘메모리 가격’을 5년 모두 실적 변화의 이유로 들었습니다.</span>
-              </div>
-              <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <span style={{ fontSize: '12px', fontWeight: 600, color: '#FFB547' }}>기대와 결과</span>
-                <span style={{ fontSize: '15px', lineHeight: 1.5 }}>2023년 전망으로 언급된 ‘AI 서버용 HBM’이 2024·2025년 실제 원인으로 등장했습니다.</span>
-              </div>
-            </div>
+            {compCode === '005930' ? (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+                  <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#34E0C8' }}>반복</span>
+                    <span style={{ fontSize: '15px', lineHeight: 1.5 }}>‘메모리 가격’을 5년 모두 실적 변화의 이유로 들었습니다.</span>
+                  </div>
+                  <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#FFB547' }}>기대와 결과</span>
+                    <span style={{ fontSize: '15px', lineHeight: 1.5 }}>2023년 전망으로 언급된 ‘AI 서버용 HBM’이 2024·2025년 실제 원인으로 등장했습니다.</span>
+                  </div>
+                </div>
 
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', minWidth: '520px', borderCollapse: 'collapse', fontSize: '13px' }}>
-                <thead>
-                  <tr>
-                    <th scope="col" style={{ textAlign: 'left', fontWeight: 500, color: '#93A6B8', padding: '6px 8px' }}>주제</th>
-                    {['2021', '2022', '2023', '2024', '2025'].map((y) => (
-                      <th key={y} scope="col" style={{ fontWeight: 500, color: '#93A6B8', padding: '6px 8px', textAlign: 'center' }}>{y}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {matrixThemes.map((g, idx) => (
-                    <tr key={idx}>
-                      <th scope="row" style={{ textAlign: 'left', fontWeight: 600, padding: '8px', color: '#EAF1F7' }}>{g.theme}</th>
-                      {g.cells.map((c, ci) => (
-                        <td key={ci} style={{ textAlign: 'center', padding: '8px' }}>
-                          <span
-                            style={{
-                              display: 'inline-block', width: '14px', height: '14px', borderRadius: '50%',
-                              background: c.v === 3 ? '#34E0C8' : c.v === 1 ? '#FFB547' : 'transparent',
-                              border: c.v === 2 ? '2px solid #34E0C8' : c.v === 0 ? '1px dashed rgba(255,255,255,0.2)' : '0',
-                              boxSizing: 'border-box', boxShadow: c.v === 3 ? '0 0 10px rgba(52,224,200,0.7)' : 'none'
-                            }}
-                          />
-                        </td>
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', minWidth: '520px', borderCollapse: 'collapse', fontSize: '13px' }}>
+                    <thead>
+                      <tr>
+                        <th scope="col" style={{ textAlign: 'left', fontWeight: 500, color: '#93A6B8', padding: '6px 8px' }}>주제</th>
+                        {['2021', '2022', '2023', '2024', '2025'].map((y) => (
+                          <th key={y} scope="col" style={{ fontWeight: 500, color: '#93A6B8', padding: '6px 8px', textAlign: 'center' }}>{y}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {matrixThemes.map((g, idx) => (
+                        <tr key={idx}>
+                          <th scope="row" style={{ textAlign: 'left', fontWeight: 600, padding: '8px', color: '#EAF1F7' }}>{g.theme}</th>
+                          {g.cells.map((c, ci) => (
+                            <td key={ci} style={{ textAlign: 'center', padding: '8px' }}>
+                              <span
+                                style={{
+                                  display: 'inline-block', width: '14px', height: '14px', borderRadius: '50%',
+                                  background: c.v === 3 ? '#34E0C8' : c.v === 1 ? '#FFB547' : 'transparent',
+                                  border: c.v === 2 ? '2px solid #34E0C8' : c.v === 0 ? '1px dashed rgba(255,255,255,0.2)' : '0',
+                                  boxSizing: 'border-box', boxShadow: c.v === 3 ? '0 0 10px rgba(52,224,200,0.7)' : 'none'
+                                }}
+                              />
+                            </td>
+                          ))}
+                        </tr>
                       ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p style={{ margin: 0, fontSize: '12px', color: '#93A6B8' }}>채운 원 = 구체적 설명 · 빈 원 = 보통 · 점 없음 = 언급 없음 · DART 공시 원문 기준</p>
+                    </tbody>
+                  </table>
+                </div>
+                <p style={{ margin: 0, fontSize: '12px', color: '#93A6B8' }}>채운 원 = 구체적 설명 · 빈 원 = 보통 · 점 없음 = 언급 없음 · DART 공시 원문 기준</p>
+              </>
+            ) : (
+              <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '14px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.65, color: '#D6E1EA' }}>
+                  <strong>{compName}</strong>의 FY{briefingYear} 공시 브리핑이 표시되고 있습니다. 5개년 사업보고서 원문 키워드 추적(설명 연대기)은 현재 삼성전자(FY2021–FY2025) 시범 구축본으로 제공되며, 전체 상장사로 순차 확장 예정입니다.
+                </p>
+                <p style={{ margin: 0, fontSize: '12px', color: '#93A6B8' }}>
+                  현재 조회 요약: {revLabel} {data.revenue.current} ({data.revenue.delta}) · 영업이익 {data.operating_profit.current} ({data.operating_profit.delta})
+                </p>
+              </div>
+            )}
           </section>
         </div>
 
@@ -930,7 +970,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
             {activeEvidence ? (
               <>
                 <p style={{ margin: 0, fontSize: '12px', color: '#93A6B8' }}>
-                  FY2025 사업보고서 · IV. 이사의 경영진단 및 분석의견 · 문장 {activeEvidence.sid}
+                  FY{briefingYear} 사업보고서 · IV. 이사의 경영진단 및 분석의견 · 문장 {activeEvidence.sid}
                 </p>
                 <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.75, color: '#B9C8D6' }}>
                   {activeEvidence.before}
@@ -975,7 +1015,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
                     {copied ? '복사 완료! ✓' : '출처와 함께 복사'}
                   </button>
                   <a
-                    href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000912"
+                    href={dartUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '44px', borderRadius: '12px', background: 'rgba(255,255,255,0.08)', color: '#EAF1F7', textDecoration: 'none', fontSize: '14px', fontWeight: 600 }}
@@ -995,14 +1035,20 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
           <section aria-label="브리핑 기준" style={{ background: '#FFFFFF', border: '1px solid #E3E7EC', borderRadius: '20px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700 }}>이 브리핑의 기준</h3>
             <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 14px', fontSize: '13px' }}>
+              <dt style={{ color: '#4A5563' }}>대상 기업</dt>
+              <dd style={{ margin: 0, textAlign: 'right', fontWeight: 600 }}>{compName} ({compCode})</dd>
               <dt style={{ color: '#4A5563' }}>재무 수치</dt>
-              <dd style={{ margin: 0, textAlign: 'right', fontWeight: 600 }}>FY2025 사업보고서 당기·전기</dd>
+              <dd style={{ margin: 0, textAlign: 'right', fontWeight: 600 }}>FY{briefingYear} 사업보고서 당기·전기</dd>
               <dt style={{ color: '#4A5563' }}>재무제표</dt>
-              <dd style={{ margin: 0, textAlign: 'right', fontWeight: 600 }}>{fs === 'CFS' ? '연결(CFS)' : '별도(OFS)'}</dd>
-              <dt style={{ color: '#4A5563' }}>매출액</dt>
-              <dd style={{ margin: 0, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>333조 6,059억원</dd>
+              <dd style={{ margin: 0, textAlign: 'right', fontWeight: 600 }}>{(liveData?.financials?.fs_div || fs) === 'CFS' ? '연결(CFS)' : '별도(OFS)'}</dd>
+              <dt style={{ color: '#4A5563' }}>{revLabel}</dt>
+              <dd style={{ margin: 0, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
+                {liveData?.financials?.revenue?.current ? fmtCurrency(liveData.financials.revenue.current, true) : data.revenue.current}
+              </dd>
               <dt style={{ color: '#4A5563' }}>영업이익</dt>
-              <dd style={{ margin: 0, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>43조 6,011억원</dd>
+              <dd style={{ margin: 0, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
+                {liveData?.financials?.operating_profit?.current !== undefined ? fmtCurrency(liveData.financials.operating_profit.current, true) : data.operating_profit.current}
+              </dd>
               <dt style={{ color: '#4A5563' }}>검토 범위</dt>
               <dd style={{ margin: 0, textAlign: 'right' }}>경영진단(MD&A)·사업의 내용</dd>
               <dt style={{ color: '#4A5563' }}>검증 방식</dt>

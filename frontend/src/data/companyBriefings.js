@@ -10,7 +10,7 @@ export const PRESET_BRIEFINGS = {
       net_profit: { current: 34500000000000, prior: 31200000000000, growth_rate: 10.58 },
       operating_margin: { current: 13.07, prior: 10.88, diff_pp: 2.19 }
     },
-    filing_info: { report_nm: 'FY2025 사업보고서 (최종본)', rcept_no: '20260317000912' },
+    filing_info: { report_nm: '사업보고서 (2025.12)', rcept_no: '20260310002820' },
     analysis: {
       headline: '삼성전자 FY2025 역대 최대 333.6조 매출 및 영업이익 43.6조(+33.2%) 반등',
       summary: '삼성전자는 HBM 등 고부가 메모리 판매 확대와 메모리 가격 상승에 힘입어 전사 매출 333.6조 원과 영업이익 43.6조 원을 달성하며 흑자 기조를 대폭 강화했습니다.',
