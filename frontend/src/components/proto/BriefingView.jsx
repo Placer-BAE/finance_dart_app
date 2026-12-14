@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import IncomeStatementSankey from './IncomeStatementSankey';
 import { PRESET_BRIEFINGS } from '../../data/companyBriefings';
+import syncedDartData from '../../data/syncedDartData.json';
 
 export default function BriefingView({ company, onBack, onGoTimeline }) {
   const compName = company ? company.name : '삼성전자';
@@ -55,14 +56,46 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
 
   useEffect(() => {
     const preset = PRESET_BRIEFINGS[compCode];
-    if (preset) {
+    const synced = syncedDartData?.companies?.[compCode];
+
+    if (preset && synced) {
+      setLiveData({
+        ...preset,
+        year: synced.year || preset.year,
+        financials: synced.financials || preset.financials,
+        filing_info: synced.filing_info?.rcept_no ? synced.filing_info : preset.filing_info
+      });
+      setLiveError(null);
+    } else if (preset) {
       setLiveData(preset);
+      setLiveError(null);
+    } else if (synced) {
+      const fin = synced.financials;
+      const revLabel = fin?.revenue_label || '매출액';
+      setLiveData({
+        company: { corp_name: synced.name, stock_code: synced.code, corp_code: synced.corp_code },
+        year: synced.year,
+        financials: fin,
+        filing_info: synced.filing_info,
+        analysis: {
+          headline: `${synced.name} FY${synced.year} ${revLabel} ${fin.display.rev}, 영업이익 ${fin.display.op}`,
+          summary: `${synced.name}의 FY${synced.year} ${fin.fs_div === 'CFS' ? '연결' : '개별'} 확정 재무제표 기준 ${revLabel} 증감률은 ${fin.display.rev}, 영업이익은 ${fin.display.op}, 영업이익률은 ${fin.operating_margin.current}%입니다.`,
+          reasons: [
+            company?.cause || `DART 확정 손익계산서 기준 ${revLabel} ${fin.display.rev} 변동`,
+            `영업이익 ${fin.display.op} 및 영업이익률 ${fin.operating_margin.current}% (전년 대비 ${fin.display.mg})`
+          ],
+          segment_analysis: [
+            `공시 기준: ${synced.filing_info?.report_nm || `FY${synced.year} 사업보고서`} (${fin.fs_div === 'CFS' ? '연결재무제표' : '개별재무제표'})`
+          ]
+        },
+        llm_model: 'OpenDART Daily Sync'
+      });
       setLiveError(null);
     } else {
       setLiveData(null);
     }
 
-    if (company && (company.isLive || !PRESET_BRIEFINGS[compCode])) {
+    if (company && (company.isLive || (!preset && !synced))) {
       fetchLiveBriefing();
     }
   }, [compCode, company]);

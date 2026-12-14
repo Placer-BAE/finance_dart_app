@@ -1,0 +1,968 @@
+{
+  "updated_at": "2026-12-14 16:33 KST",
+  "updated_mmdd": 1214,
+  "source": "OpenDART Daily Batch Sync (GitHub Actions)",
+  "total_synced": 20,
+  "companies": {
+    "005930": {
+      "name": "삼성전자",
+      "code": "005930",
+      "corp_code": "00126380",
+      "market": "kospi",
+      "rank": 1,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00126380",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 333605938000000,
+          "prior": 300870903000000,
+          "growth_rate": 10.88
+        },
+        "operating_profit": {
+          "current": 43601051000000,
+          "prior": 32725961000000,
+          "growth_rate": 33.23
+        },
+        "net_profit": {
+          "current": 45206805000000,
+          "prior": 34451351000000,
+          "growth_rate": 31.22
+        },
+        "operating_margin": {
+          "current": 13.07,
+          "prior": 10.88,
+          "diff_pp": 2.19
+        },
+        "display": {
+          "rev": "+10.9%",
+          "revD": 1,
+          "op": "+33.2%",
+          "opD": 1,
+          "mg": "+2.2%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260310002820",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260310"
+      }
+    },
+    "000660": {
+      "name": "SK하이닉스",
+      "code": "000660",
+      "corp_code": "00164779",
+      "market": "kospi",
+      "rank": 2,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00164779",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 97146675000000,
+          "prior": 66192960000000,
+          "growth_rate": 46.76
+        },
+        "operating_profit": {
+          "current": 47206319000000,
+          "prior": 23467319000000,
+          "growth_rate": 101.16
+        },
+        "net_profit": {
+          "current": 42947902000000,
+          "prior": 19796902000000,
+          "growth_rate": 116.94
+        },
+        "operating_margin": {
+          "current": 48.59,
+          "prior": 35.45,
+          "diff_pp": 13.14
+        },
+        "display": {
+          "rev": "+46.8%",
+          "revD": 1,
+          "op": "+101.2%",
+          "opD": 1,
+          "mg": "+13.1%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260317000635",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260317"
+      }
+    },
+    "402340": {
+      "name": "SK스퀘어",
+      "code": "402340",
+      "corp_code": "01596425",
+      "market": "kospi",
+      "rank": 3,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "01596425",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 1411521000000,
+          "prior": 1649858000000,
+          "growth_rate": -14.45
+        },
+        "operating_profit": {
+          "current": 8797421000000,
+          "prior": 3920647000000,
+          "growth_rate": 124.39
+        },
+        "net_profit": {
+          "current": 8818695000000,
+          "prior": 3650515000000,
+          "growth_rate": 141.57
+        },
+        "operating_margin": {
+          "current": 623.26,
+          "prior": 237.64,
+          "diff_pp": 385.62
+        },
+        "display": {
+          "rev": "-14.4%",
+          "revD": -1,
+          "op": "+124.4%",
+          "opD": 1,
+          "mg": "+385.6%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260317000830",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260317"
+      }
+    },
+    "373220": {
+      "name": "LG에너지솔루션",
+      "code": "373220",
+      "corp_code": "01515323",
+      "market": "kospi",
+      "rank": 4,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "01515323",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 23671759000000,
+          "prior": 25619585000000,
+          "growth_rate": -7.6
+        },
+        "operating_profit": {
+          "current": 1346120000000,
+          "prior": 575387000000,
+          "growth_rate": 133.95
+        },
+        "net_profit": {
+          "current": 80803000000,
+          "prior": 338602000000,
+          "growth_rate": -76.14
+        },
+        "operating_margin": {
+          "current": 5.69,
+          "prior": 2.25,
+          "diff_pp": 3.44
+        },
+        "display": {
+          "rev": "-7.6%",
+          "revD": -1,
+          "op": "+133.9%",
+          "opD": 1,
+          "mg": "+3.4%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260312000217",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260312"
+      }
+    },
+    "009150": {
+      "name": "삼성전기",
+      "code": "009150",
+      "corp_code": "00126371",
+      "market": "kospi",
+      "rank": 5,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00126371",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 11314459238100,
+          "prior": 10294102976435,
+          "growth_rate": 9.91
+        },
+        "operating_profit": {
+          "current": 913331178557,
+          "prior": 735005856995,
+          "growth_rate": 24.26
+        },
+        "net_profit": {
+          "current": 730989517218,
+          "prior": 703215637082,
+          "growth_rate": 3.95
+        },
+        "operating_margin": {
+          "current": 8.07,
+          "prior": 7.14,
+          "diff_pp": 0.93
+        },
+        "display": {
+          "rev": "+9.9%",
+          "revD": 1,
+          "op": "+24.3%",
+          "opD": 1,
+          "mg": "+0.9%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260310003071",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260310"
+      }
+    },
+    "207940": {
+      "name": "삼성바이오로직스",
+      "code": "207940",
+      "corp_code": "00877059",
+      "market": "kospi",
+      "rank": 6,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00877059",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 4556971695180,
+          "prior": 3497145675782,
+          "growth_rate": 30.31
+        },
+        "operating_profit": {
+          "current": 2069221266630,
+          "prior": 1321366380588,
+          "growth_rate": 56.6
+        },
+        "net_profit": {
+          "current": 1784352060593,
+          "prior": 1083315885986,
+          "growth_rate": 64.71
+        },
+        "operating_margin": {
+          "current": 45.41,
+          "prior": 37.78,
+          "diff_pp": 7.63
+        },
+        "display": {
+          "rev": "+30.3%",
+          "revD": 1,
+          "op": "+56.6%",
+          "opD": 1,
+          "mg": "+7.6%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260515001658",
+        "report_nm": "[기재정정]사업보고서 (2025.12)",
+        "rcept_dt": "20260515"
+      }
+    },
+    "005380": {
+      "name": "현대차",
+      "code": "005380",
+      "corp_code": "00164742",
+      "market": "kospi",
+      "rank": 7,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00164742",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 186254472000000,
+          "prior": 175231153000000,
+          "growth_rate": 6.29
+        },
+        "operating_profit": {
+          "current": 11467851000000,
+          "prior": 14239592000000,
+          "growth_rate": -19.47
+        },
+        "net_profit": {
+          "current": 10364775000000,
+          "prior": 13229908000000,
+          "growth_rate": -21.66
+        },
+        "operating_margin": {
+          "current": 6.16,
+          "prior": 8.13,
+          "diff_pp": -1.97
+        },
+        "display": {
+          "rev": "+6.3%",
+          "revD": 1,
+          "op": "-19.5%",
+          "opD": -1,
+          "mg": "-2.0%p",
+          "mgD": -1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260318001394",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260318"
+      }
+    },
+    "068270": {
+      "name": "셀트리온",
+      "code": "068270",
+      "corp_code": "00413046",
+      "market": "kospi",
+      "rank": 8,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00413046",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 4162495108881,
+          "prior": 3557303554371,
+          "growth_rate": 17.01
+        },
+        "operating_profit": {
+          "current": 1168471345595,
+          "prior": 492015534847,
+          "growth_rate": 137.49
+        },
+        "net_profit": {
+          "current": 1031483789240,
+          "prior": 418883310404,
+          "growth_rate": 146.25
+        },
+        "operating_margin": {
+          "current": 28.07,
+          "prior": 13.83,
+          "diff_pp": 14.24
+        },
+        "display": {
+          "rev": "+17.0%",
+          "revD": 1,
+          "op": "+137.5%",
+          "opD": 1,
+          "mg": "+14.2%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260316001415",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260316"
+      }
+    },
+    "028260": {
+      "name": "삼성물산",
+      "code": "028260",
+      "corp_code": "00149655",
+      "market": "kospi",
+      "rank": 9,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00149655",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 40742240967149,
+          "prior": 42103238027336,
+          "growth_rate": -3.23
+        },
+        "operating_profit": {
+          "current": 3292747495925,
+          "prior": 2983396694918,
+          "growth_rate": 10.37
+        },
+        "net_profit": {
+          "current": 3906652564846,
+          "prior": 2772012091811,
+          "growth_rate": 40.93
+        },
+        "operating_margin": {
+          "current": 8.08,
+          "prior": 7.09,
+          "diff_pp": 0.99
+        },
+        "display": {
+          "rev": "-3.2%",
+          "revD": -1,
+          "op": "+10.4%",
+          "opD": 1,
+          "mg": "+1.0%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260312000856",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260312"
+      }
+    },
+    "000270": {
+      "name": "기아",
+      "code": "000270",
+      "corp_code": "00106641",
+      "market": "kospi",
+      "rank": 10,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00106641",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 114140919000000,
+          "prior": 107448752000000,
+          "growth_rate": 6.23
+        },
+        "operating_profit": {
+          "current": 9078148000000,
+          "prior": 12667139000000,
+          "growth_rate": -28.33
+        },
+        "net_profit": {
+          "current": 7554174000000,
+          "prior": 9775005000000,
+          "growth_rate": -22.72
+        },
+        "operating_margin": {
+          "current": 7.95,
+          "prior": 11.79,
+          "diff_pp": -3.84
+        },
+        "display": {
+          "rev": "+6.2%",
+          "revD": 1,
+          "op": "-28.3%",
+          "opD": -1,
+          "mg": "-3.8%p",
+          "mgD": -1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260312001224",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260312"
+      }
+    },
+    "196170": {
+      "name": "알테오젠",
+      "code": "196170",
+      "corp_code": "00989619",
+      "market": "kosdaq",
+      "rank": 1,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00989619",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 215858918957,
+          "prior": 102854620800,
+          "growth_rate": 109.87
+        },
+        "operating_profit": {
+          "current": 106900077097,
+          "prior": 25403990856,
+          "growth_rate": 320.8
+        },
+        "net_profit": {
+          "current": 145172981930,
+          "prior": 60690355931,
+          "growth_rate": 139.2
+        },
+        "operating_margin": {
+          "current": 49.52,
+          "prior": 24.7,
+          "diff_pp": 24.82
+        },
+        "display": {
+          "rev": "+109.9%",
+          "revD": 1,
+          "op": "+320.8%",
+          "opD": 1,
+          "mg": "+24.8%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260323001596",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260323"
+      }
+    },
+    "086520": {
+      "name": "에코프로",
+      "code": "086520",
+      "corp_code": "00536541",
+      "market": "kosdaq",
+      "rank": 2,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00536541",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 3413021590101,
+          "prior": 3127853158129,
+          "growth_rate": 9.12
+        },
+        "operating_profit": {
+          "current": 213763514884,
+          "prior": -293038698088,
+          "growth_rate": 172.95
+        },
+        "net_profit": {
+          "current": -105539603168,
+          "prior": -295367033134,
+          "growth_rate": 64.27
+        },
+        "operating_margin": {
+          "current": 6.26,
+          "prior": -9.37,
+          "diff_pp": 15.63
+        },
+        "display": {
+          "rev": "+9.1%",
+          "revD": 1,
+          "op": "흑자전환",
+          "opD": 1,
+          "mg": "전기 적자",
+          "mgD": 0
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260318001612",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260318"
+      }
+    },
+    "247540": {
+      "name": "에코프로비엠",
+      "code": "247540",
+      "corp_code": "01160363",
+      "market": "kosdaq",
+      "rank": 3,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "01160363",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 2531576384113,
+          "prior": 2766837750152,
+          "growth_rate": -8.5
+        },
+        "operating_profit": {
+          "current": 143309899725,
+          "prior": -34109364109,
+          "growth_rate": 520.15
+        },
+        "net_profit": {
+          "current": 91587534892,
+          "prior": -58508991346,
+          "growth_rate": 256.54
+        },
+        "operating_margin": {
+          "current": 5.66,
+          "prior": -1.23,
+          "diff_pp": 6.89
+        },
+        "display": {
+          "rev": "-8.5%",
+          "revD": -1,
+          "op": "흑자전환",
+          "opD": 1,
+          "mg": "전기 적자",
+          "mgD": 0
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260318001622",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260318"
+      }
+    },
+    "277810": {
+      "name": "레인보우로보틱스",
+      "code": "277810",
+      "corp_code": "01261644",
+      "market": "kosdaq",
+      "rank": 4,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "01261644",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 34123110054,
+          "prior": 19346780087,
+          "growth_rate": 76.38
+        },
+        "operating_profit": {
+          "current": -2480266118,
+          "prior": -2978979764,
+          "growth_rate": 16.74
+        },
+        "net_profit": {
+          "current": 0,
+          "prior": 0,
+          "growth_rate": 0.0
+        },
+        "operating_margin": {
+          "current": -7.27,
+          "prior": -15.4,
+          "diff_pp": 8.13
+        },
+        "display": {
+          "rev": "+76.4%",
+          "revD": 1,
+          "op": "적자지속",
+          "opD": -1,
+          "mg": "적자지속",
+          "mgD": -1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260320000803",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260320"
+      }
+    },
+    "036930": {
+      "name": "주성엔지니어링",
+      "code": "036930",
+      "corp_code": "00252135",
+      "market": "kosdaq",
+      "rank": 5,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00252135",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 310692584812,
+          "prior": 409393371588,
+          "growth_rate": -24.11
+        },
+        "operating_profit": {
+          "current": 31257811742,
+          "prior": 97196211588,
+          "growth_rate": -67.84
+        },
+        "net_profit": {
+          "current": 35693416702,
+          "prior": 106814110967,
+          "growth_rate": -66.58
+        },
+        "operating_margin": {
+          "current": 10.06,
+          "prior": 23.74,
+          "diff_pp": -13.68
+        },
+        "display": {
+          "rev": "-24.1%",
+          "revD": -1,
+          "op": "-67.8%",
+          "opD": -1,
+          "mg": "-13.7%p",
+          "mgD": -1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260318000323",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260318"
+      }
+    },
+    "222800": {
+      "name": "심텍",
+      "code": "222800",
+      "corp_code": "01095722",
+      "market": "kosdaq",
+      "rank": 6,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "01095722",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 1410559919451,
+          "prior": 1231421381070,
+          "growth_rate": 14.55
+        },
+        "operating_profit": {
+          "current": 11868602919,
+          "prior": -46969220820,
+          "growth_rate": 125.27
+        },
+        "net_profit": {
+          "current": -164580357473,
+          "prior": -31044704373,
+          "growth_rate": -430.14
+        },
+        "operating_margin": {
+          "current": 0.84,
+          "prior": -3.81,
+          "diff_pp": 4.65
+        },
+        "display": {
+          "rev": "+14.6%",
+          "revD": 1,
+          "op": "흑자전환",
+          "opD": 1,
+          "mg": "전기 적자",
+          "mgD": 0
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260317000641",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260317"
+      }
+    },
+    "039030": {
+      "name": "이오테크닉스",
+      "code": "039030",
+      "corp_code": "00246417",
+      "market": "kosdaq",
+      "rank": 7,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00246417",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 380890608578,
+          "prior": 320945496298,
+          "growth_rate": 18.68
+        },
+        "operating_profit": {
+          "current": 80753274993,
+          "prior": 31201085341,
+          "growth_rate": 158.82
+        },
+        "net_profit": {
+          "current": 57564773290,
+          "prior": 42670270031,
+          "growth_rate": 34.91
+        },
+        "operating_margin": {
+          "current": 21.2,
+          "prior": 9.72,
+          "diff_pp": 11.48
+        },
+        "display": {
+          "rev": "+18.7%",
+          "revD": 1,
+          "op": "+158.8%",
+          "opD": 1,
+          "mg": "+11.5%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260323001573",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260323"
+      }
+    },
+    "000250": {
+      "name": "삼천당제약",
+      "code": "000250",
+      "corp_code": "00128546",
+      "market": "kosdaq",
+      "rank": 8,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00128546",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 231805277738,
+          "prior": 210923804522,
+          "growth_rate": 9.9
+        },
+        "operating_profit": {
+          "current": 8466512950,
+          "prior": 2641971274,
+          "growth_rate": 220.46
+        },
+        "net_profit": {
+          "current": 12029846621,
+          "prior": -5078046827,
+          "growth_rate": 336.9
+        },
+        "operating_margin": {
+          "current": 3.65,
+          "prior": 1.25,
+          "diff_pp": 2.4
+        },
+        "display": {
+          "rev": "+9.9%",
+          "revD": 1,
+          "op": "+220.5%",
+          "opD": 1,
+          "mg": "+2.4%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260602000573",
+        "report_nm": "[기재정정]사업보고서 (2025.12)",
+        "rcept_dt": "20260604"
+      }
+    },
+    "028300": {
+      "name": "HLB",
+      "code": "028300",
+      "corp_code": "00199252",
+      "market": "kosdaq",
+      "rank": 9,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00199252",
+        "fs_div": "CFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 84172574224,
+          "prior": 68125727347,
+          "growth_rate": 23.55
+        },
+        "operating_profit": {
+          "current": -104217336541,
+          "prior": -118516152929,
+          "growth_rate": 12.06
+        },
+        "net_profit": {
+          "current": -235415156253,
+          "prior": -108026798560,
+          "growth_rate": -117.92
+        },
+        "operating_margin": {
+          "current": -123.81,
+          "prior": -173.97,
+          "diff_pp": 50.16
+        },
+        "display": {
+          "rev": "+23.6%",
+          "revD": 1,
+          "op": "적자지속",
+          "opD": -1,
+          "mg": "적자지속",
+          "mgD": -1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260323001673",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260323"
+      }
+    },
+    "058470": {
+      "name": "리노공업",
+      "code": "058470",
+      "corp_code": "00369657",
+      "market": "kosdaq",
+      "rank": 10,
+      "year": 2025,
+      "financials": {
+        "bsns_year": 2025,
+        "corp_code": "00369657",
+        "fs_div": "OFS",
+        "revenue_label": "매출액",
+        "is_financial": false,
+        "revenue": {
+          "current": 372534084608,
+          "prior": 278186189427,
+          "growth_rate": 33.92
+        },
+        "operating_profit": {
+          "current": 176997188289,
+          "prior": 124201343872,
+          "growth_rate": 42.51
+        },
+        "net_profit": {
+          "current": 151960670406,
+          "prior": 113279046428,
+          "growth_rate": 34.15
+        },
+        "operating_margin": {
+          "current": 47.51,
+          "prior": 44.65,
+          "diff_pp": 2.86
+        },
+        "display": {
+          "rev": "+33.9%",
+          "revD": 1,
+          "op": "+42.5%",
+          "opD": 1,
+          "mg": "+2.9%p",
+          "mgD": 1
+        }
+      },
+      "filing_info": {
+        "rcept_no": "20260318000182",
+        "report_nm": "사업보고서 (2025.12)",
+        "rcept_dt": "20260318"
+      }
+    }
+  }
+}

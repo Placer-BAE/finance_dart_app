@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import listedCompanies from '../../data/listedCompanies.json';
+import syncedDartData from '../../data/syncedDartData.json';
 
 export default function MainView({ onSelectCompany, onGoTeam }) {
   const [q, setQ] = useState('');
@@ -43,13 +44,27 @@ export default function MainView({ onSelectCompany, onGoTeam }) {
   }, [q]);
 
   const UP = '#FF6B7D', DOWN = '#6EA2FF', NA = '#93A6B8';
-  const c = (rank, name, code, rev, revD, op, opD, mg, mgD, cause, causeKind, views, upd, badge) => ({
-    rank, name, code, rev,
-    revC: revD > 0 ? UP : revD < 0 ? DOWN : NA,
-    op, opC: opD > 0 ? UP : opD < 0 ? DOWN : NA,
-    mg, mgC: mgD > 0 ? UP : mgD < 0 ? DOWN : NA,
-    cause, causeKind, views, upd, badge
-  });
+  const c = (rank, name, code, rev, revD, op, opD, mg, mgD, cause, causeKind, views, upd, badge) => {
+    const synced = syncedDartData?.companies?.[code]?.financials?.display;
+    const fRev = synced ? synced.rev : rev;
+    const fRevD = synced ? synced.revD : revD;
+    const fOp = synced ? synced.op : op;
+    const fOpD = synced ? synced.opD : opD;
+    const fMg = synced ? synced.mg : mg;
+    const fMgD = synced ? synced.mgD : mgD;
+    return {
+      rank, name, code,
+      rev: fRev,
+      revC: fRevD > 0 ? UP : fRevD < 0 ? DOWN : NA,
+      op: fOp,
+      opC: fOpD > 0 ? UP : fOpD < 0 ? DOWN : NA,
+      mg: fMg,
+      mgC: fMgD > 0 ? UP : fMgD < 0 ? DOWN : NA,
+      cause, causeKind, views,
+      upd: synced && syncedDartData?.updated_mmdd ? syncedDartData.updated_mmdd : upd,
+      badge
+    };
+  };
 
   const KOSPI = [
     c(1, '삼성전자', '005930', '+10.9%', 1, '+33.2%', 1, '+2.2%p', 1, 'HBM 등 고부가 메모리 판매 확대와 메모리 가격 상승', '매출', 48200, 1119, '내용 갱신'),
@@ -265,7 +280,7 @@ export default function MainView({ onSelectCompany, onGoTeam }) {
         </div>
 
         <p style={{ margin: 0, fontSize: '13px', color: '#4A5563', lineHeight: 1.6 }}>
-          시가총액 상위 10곳(우선주·금융사 제외, 11월 19일 종가 기준) · 실적은 FY2025 사업보고서 연결 기준 · 대표 원인은 뉴스를 바탕으로 만든 예시 문장 · 조회수와 업데이트 시각은 화면 구성 예시
+          시가총액 상위 10곳(우선주·금융사 제외) · 실적은 DART 사업보고서 연결 확정 기준 · 마지막 자동 동기화: <strong>{syncedDartData?.updated_at || '최신'}</strong>
         </p>
 
         {sorted.length === 0 ? (

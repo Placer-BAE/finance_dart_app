@@ -1,19 +1,30 @@
 import React, { useState } from 'react';
+import syncedDartData from '../../data/syncedDartData.json';
 
 export default function AnalysisView({ onGoBriefing }) {
   const [market, setMarket] = useState('all'); // 'all', 'kospi', 'kosdaq'
   const [openVerification, setOpenVerification] = useState(false);
 
   const UP = '#D9293F', DOWN = '#2459D6', NA = '#6B7380';
-  const R = (name, code, mk, rev, rd, op, od, mg, md, cause) => ({
-    name, code, mk, rev,
-    revC: rd > 0 ? UP : rd < 0 ? DOWN : NA,
-    op,
-    opC: od > 0 ? UP : od < 0 ? DOWN : NA,
-    mg,
-    mgC: md > 0 ? UP : md < 0 ? DOWN : NA,
-    cause: cause || '직접 원인 미확인'
-  });
+  const R = (name, code, mk, rev, rd, op, od, mg, md, cause) => {
+    const synced = syncedDartData?.companies?.[code]?.financials?.display;
+    const fRev = synced ? synced.rev : rev;
+    const fRd = synced ? synced.revD : rd;
+    const fOp = synced ? synced.op : op;
+    const fOd = synced ? synced.opD : od;
+    const fMg = synced ? synced.mg : mg;
+    const fMd = synced ? synced.mgD : md;
+    return {
+      name, code, mk,
+      rev: fRev,
+      revC: fRd > 0 ? UP : fRd < 0 ? DOWN : NA,
+      op: fOp,
+      opC: fOd > 0 ? UP : fOd < 0 ? DOWN : NA,
+      mg: fMg,
+      mgC: fMd > 0 ? UP : fMd < 0 ? DOWN : NA,
+      cause: cause || '직접 원인 미확인'
+    };
+  };
 
   const ALL = [
     R('삼성전자', '005930', '코스피', '+10.9%', 1, '+33.2%', 1, '+2.2%p', 1, 'HBM 등 고부가 메모리 판매 확대와 메모리 가격 상승'),
