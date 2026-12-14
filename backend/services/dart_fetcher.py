@@ -9,7 +9,7 @@ from typing import Dict, Any, Optional, List
 
 class OpenDartFetcher:
     def __init__(self, api_key: Optional[str] = None):
-        self.api_key = api_key or os.getenv("OPENDART_API_KEY", "1c3175ddfbf927ad408598aec6cb2c4ea7685cf1")
+        self.api_key = api_key or os.getenv("OPENDART_API_KEY", "")
         self.base_url = "https://opendart.fss.or.kr/api"
         self.companies_cache = None
         self._load_companies()

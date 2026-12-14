@@ -255,8 +255,15 @@ export default async function handler(req, res) {
     });
   }
 
-  const dartApiKey = process.env.OPENDART_API_KEY || '1c3175ddfbf927ad408598aec6cb2c4ea7685cf1';
+  const dartApiKey = process.env.OPENDART_API_KEY || '';
   const geminiApiKey = process.env.GEMINI_API_KEY || '';
+
+  if (!dartApiKey) {
+    return res.status(500).json({
+      status: 'error',
+      detail: '서버에 OPENDART_API_KEY 환경변수가 설정되지 않았습니다.'
+    });
+  }
 
   // Fetch requested year financials and filing list in parallel to stay well under Vercel 10s limit
   let [finRes, filingInfo] = await Promise.all([
