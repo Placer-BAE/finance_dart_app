@@ -262,6 +262,10 @@ export function getCompanySankeyData(company, liveData) {
       period: `FY${liveData.year} 사업보고서 확정`,
       unit: unit,
       isSummaryOnly: true,
+      labels: {
+        gross: `전사 ${revLabel} 기준`,
+        exp: '총 영업비용'
+      },
       revenue: rev,
       revGrowth: `${fin.revenue.growth_rate > 0 ? '+' : ''}${fin.revenue.growth_rate}%`,
       grossProfit: grossProfit,
@@ -313,8 +317,7 @@ export default function IncomeStatementSankey({ company, liveData }) {
   }
 
   // SVG Geometry Settings
-  const width = 1140;
-  const height = 510;
+  const width = 1220;
 
   // X Coordinates of Column Stages
   const X_SEGMENTS = 40;
@@ -346,8 +349,8 @@ export default function IncomeStatementSankey({ company, liveData }) {
   const revY = 110;
 
   // Gross vs Cost split
-  const costH = (data.costOfRevenue / totalRev) * revH;
-  const grossH = (data.grossProfit / totalRev) * revH;
+  const costH = data.isSummaryOnly ? 0 : (data.costOfRevenue / totalRev) * revH;
+  const grossH = data.isSummaryOnly ? revH : (data.grossProfit / totalRev) * revH;
   const grossY = revY;
   const costY = grossY + grossH + 20;
 
@@ -357,24 +360,28 @@ export default function IncomeStatementSankey({ company, liveData }) {
   const opProfitY = grossY;
   const opExpY = opProfitY + opProfitH + 18;
 
-  // Expense sub-items breakdown
-  let curExpY = opExpY;
+  // Net Profit vs Tax split (computed BEFORE expenses to guarantee zero label overlap)
+  const netH = Math.max(18, (data.netProfit / data.operatingProfit) * opProfitH);
+  const taxH = Math.max(10, (data.taxAndOther / data.operatingProfit) * opProfitH);
+  const netY = opProfitY;
+  const taxY = netY + netH + 16;
+
+  // Expense sub-items breakdown: always placed below the entire Tax label block
+  const taxBlockBottom = taxY + Math.max(taxH, 36) + 24;
+  let curExpY = Math.max(opExpY, taxBlockBottom);
+  const expVisualTotal = Math.min(opExpH, 165);
   const expItemsWithCoords = data.expenses.map((exp) => {
-    const h = Math.max(18, (exp.val / data.operatingExpenses) * (opExpH * 1.3));
+    const h = Math.max(24, (exp.val / data.operatingExpenses) * expVisualTotal);
     const item = {
       ...exp,
       y: curExpY,
       h: h
     };
-    curExpY += h + 10;
+    curExpY += Math.max(h, 36) + 14;
     return item;
   });
 
-  // Net Profit vs Tax split
-  const netH = (data.netProfit / data.operatingProfit) * opProfitH;
-  const taxH = (data.taxAndOther / data.operatingProfit) * opProfitH;
-  const netY = opProfitY;
-  const taxY = netY + netH + 16;
+  const height = Math.max(510, curExpY + 24, opExpY + opExpH + 44, costY + costH + 56);
 
   // Helper to generate SVG smooth Bezier Ribbon Path
   const makeRibbon = (x0, y0, h0, x1, y1, h1) => {
@@ -523,14 +530,16 @@ export default function IncomeStatementSankey({ company, liveData }) {
           />
 
           {/* Cost of Revenue Ribbon */}
-          <path
-            d={makeRibbon(X_REV + barWidth, revY + grossH, costH, X_GROSS_COST, costY, costH)}
-            fill="url(#flow-cost)"
-            opacity={hoveredNode === 'cost' ? 0.9 : 0.6}
-            onMouseEnter={() => setHoveredNode('cost')}
-            onMouseLeave={() => setHoveredNode(null)}
-            style={{ transition: 'opacity 0.2s', cursor: 'pointer' }}
-          />
+          {!data.isSummaryOnly && (
+            <path
+              d={makeRibbon(X_REV + barWidth, revY + grossH, costH, X_GROSS_COST, costY, costH)}
+              fill="url(#flow-cost)"
+              opacity={hoveredNode === 'cost' ? 0.9 : 0.6}
+              onMouseEnter={() => setHoveredNode('cost')}
+              onMouseLeave={() => setHoveredNode(null)}
+              style={{ transition: 'opacity 0.2s', cursor: 'pointer' }}
+            />
+          )}
 
           {/* 3. RIBBONS: Gross Profit -> Operating Profit (Up) & Operating Expenses (Down) */}
           <path
@@ -555,7 +564,7 @@ export default function IncomeStatementSankey({ company, liveData }) {
           {expItemsWithCoords.map((exp, i) => {
             const expPartH = (exp.val / data.operatingExpenses) * opExpH;
             const expStartY = opExpY + (expItemsWithCoords.slice(0, i).reduce((acc, curr) => acc + (curr.val / data.operatingExpenses) * opExpH, 0));
-            const path = makeRibbon(X_OP_EXP + barWidth, expStartY, expPartH, X_NET_TAX - 70, exp.y, exp.h);
+            const path = makeRibbon(X_OP_EXP + barWidth, expStartY, expPartH, X_NET_TAX, exp.y, exp.h);
             return (
               <path
                 key={`exp-ribbon-${i}`}
@@ -647,22 +656,24 @@ export default function IncomeStatementSankey({ company, liveData }) {
           </g>
 
           {/* Node 3: Cost of Revenue (매출원가 / 이자비용) */}
-          <g>
-            <rect
-              x={X_GROSS_COST}
-              y={costY}
-              width={barWidth}
-              height={costH}
-              rx="4"
-              fill="#F87171"
-            />
-            <text x={X_GROSS_COST + barWidth / 2} y={costY + costH + 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="#991B1B">
-              {data.labels?.cost || '매출원가 (Cost of Revenue)'}
-            </text>
-            <text x={X_GROSS_COST + barWidth / 2} y={costY + costH + 35} textAnchor="middle" fontSize="14" fontWeight="800" fill="#DC2626">
-              -{fmtVal(data.costOfRevenue)} <tspan fontSize="11" fontWeight="600" fill="#6B7380">({data.costPercent})</tspan>
-            </text>
-          </g>
+          {!data.isSummaryOnly && (
+            <g>
+              <rect
+                x={X_GROSS_COST}
+                y={costY}
+                width={barWidth}
+                height={costH}
+                rx="4"
+                fill="#F87171"
+              />
+              <text x={X_GROSS_COST + barWidth / 2} y={costY + costH + 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="#991B1B">
+                {data.labels?.cost || '매출원가 (Cost of Revenue)'}
+              </text>
+              <text x={X_GROSS_COST + barWidth / 2} y={costY + costH + 35} textAnchor="middle" fontSize="14" fontWeight="800" fill="#DC2626">
+                -{fmtVal(data.costOfRevenue)} <tspan fontSize="11" fontWeight="600" fill="#6B7380">({data.costPercent})</tspan>
+              </text>
+            </g>
+          )}
 
           {/* Node 4: Operating Profit (영업이익) Bar */}
           <g>
@@ -701,17 +712,17 @@ export default function IncomeStatementSankey({ company, liveData }) {
           {expItemsWithCoords.map((exp, i) => (
             <g key={`exp-node-${i}`} style={{ cursor: 'pointer' }} onMouseEnter={() => setHoveredNode(exp.name)} onMouseLeave={() => setHoveredNode(null)}>
               <rect
-                x={X_NET_TAX - 70}
+                x={X_NET_TAX}
                 y={exp.y}
-                width="6"
+                width="10"
                 height={exp.h}
                 rx="3"
                 fill={exp.color}
               />
-              <text x={X_NET_TAX - 58} y={exp.y + 12} fontSize="12" fontWeight="700" fill="#1E293B">
+              <text x={X_NET_TAX + 18} y={exp.y + 13} fontSize="12" fontWeight="700" fill="#1E293B">
                 {exp.name}
               </text>
-              <text x={X_NET_TAX - 58} y={exp.y + 26} fontSize="13" fontWeight="800" fill="#B91C1C">
+              <text x={X_NET_TAX + 18} y={exp.y + 28} fontSize="13" fontWeight="800" fill="#B91C1C">
                 -{fmtVal(exp.val)} <tspan fontSize="11" fontWeight="500" fill="#6B7380">({exp.pct})</tspan>
               </text>
             </g>
@@ -727,14 +738,11 @@ export default function IncomeStatementSankey({ company, liveData }) {
               rx="4"
               fill="#047857"
             />
-            <text x={X_NET_TAX + 14} y={netY - 28} textAnchor="middle" fontSize="14" fontWeight="800" fill="#047857">
+            <text x={X_NET_TAX + 14} y={netY - 30} textAnchor="middle" fontSize="14" fontWeight="800" fill="#047857">
               당기순이익 (Net Profit)
             </text>
             <text x={X_NET_TAX + 14} y={netY - 12} textAnchor="middle" fontSize="16" fontWeight="900" fill="#065F46">
-              {fmtVal(data.netProfit)}
-            </text>
-            <text x={X_NET_TAX + 14} y={netY + 14} textAnchor="middle" fontSize="11" fontWeight="700" fill="#FFFFFF">
-              {data.netMargin}
+              {fmtVal(data.netProfit)} <tspan fontSize="11" fontWeight="700" fill="#059669">({data.netMargin})</tspan>
             </text>
           </g>
 
@@ -748,10 +756,10 @@ export default function IncomeStatementSankey({ company, liveData }) {
               rx="4"
               fill="#F87171"
             />
-            <text x={X_NET_TAX + barWidth + 8} y={taxY + 12} fontSize="12" fontWeight="700" fill="#991B1B">
+            <text x={X_NET_TAX + barWidth + 10} y={taxY + 12} fontSize="12" fontWeight="700" fill="#991B1B">
               법인세비용 및 기타
             </text>
-            <text x={X_NET_TAX + barWidth + 8} y={taxY + 26} fontSize="13" fontWeight="800" fill="#DC2626">
+            <text x={X_NET_TAX + barWidth + 10} y={taxY + 27} fontSize="13" fontWeight="800" fill="#DC2626">
               -{fmtVal(data.taxAndOther)}
             </text>
           </g>
