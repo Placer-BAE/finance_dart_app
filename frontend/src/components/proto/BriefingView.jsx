@@ -276,17 +276,84 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
   const answer = (text) => {
     const t = (text || '').trim();
     if (!t) return null;
-    if (/사도|살까|팔까|매수|매도|전망|오를까|내릴까|목표가|내년/.test(t)) {
-      return { q: t, label: '답변하지 않음', bg: '#EEF1F4', fg: '#26303C', a: '매수·매도 판단이나 주가 전망에는 답하지 않습니다. 이 브리핑의 실적 변화와 공시 근거에 대해 물어봐 주세요.', hasQuote: false, quote: '', src: '' };
+
+    // 1. 투자 추천·주가 전망 차단 가드레일
+    if (/사도|살까|팔까|매수|매도|전망|오를까|내릴까|목표가|내년|주가|주식\s*추천|투자\s*추천|들어가도/.test(t)) {
+      return {
+        q: t, label: '답변하지 않음', bg: '#EEF1F4', fg: '#26303C',
+        a: '매수·매도 판단이나 주가 전망에는 답하지 않습니다. 이 브리핑의 실적 변화와 공시 근거에 대해 물어봐 주세요.',
+        hasQuote: false, quote: '', src: ''
+      };
     }
-    if (/하이닉스|LG|현대|기아|2023|2022|2021/.test(t) && !new RegExp(compName).test(t)) {
-      return { q: t, label: '범위 밖 질문', bg: '#EEF1F4', fg: '#26303C', a: `이 질의응답은 ${compName} FY${briefingYear} 사업보고서 범위에서만 답합니다. 다른 기업이나 연도는 해당 브리핑에서 확인해 주세요.`, hasQuote: false, quote: '', src: '' };
+
+    // 2. 타 기업·타 연도 범위 밖 질문 차단 가드레일
+    const otherCorpKeywords = ['삼성전자', '하이닉스', 'SK하이닉스', 'LG에너지솔루션', '현대차', '기아', '카카오', '네이버', 'NAVER', '신한지주', '셀트리온', '알테오젠', '에코프로', '하이브', 'POSCO', '포스코'];
+    const mentionsOtherCorp = otherCorpKeywords.some((kw) => t.toLowerCase().includes(kw.toLowerCase()) && !compName.toLowerCase().includes(kw.toLowerCase()));
+    const mentionsOtherYear = /(201\d|2020|2021|2022|2023)/.test(t) && !t.includes(String(briefingYear)) && !t.includes(String(briefingYear - 1));
+    if (mentionsOtherCorp || mentionsOtherYear) {
+      return {
+        q: t, label: '범위 밖 질문', bg: '#EEF1F4', fg: '#26303C',
+        a: `이 질의응답은 ${compName} FY${briefingYear} 사업보고서 범위에서만 답합니다. 다른 기업이나 연도는 해당 브리핑에서 확인해 주세요.`,
+        hasQuote: false, quote: '', src: ''
+      };
     }
-    const targetMetric = /이익률/.test(t) ? 'operating_margin' : /영업이익/.test(t) ? 'operating_profit' : 'revenue';
+
+    // 3. 실적·재무·공시와 무관한 일반/일상 질문 차단 가드레일 (예: "배고프다", "질문", "안녕", "날씨")
+    const allReasonsPool = [
+      ...(data.revenue?.reasons || []),
+      ...(data.operating_profit?.reasons || [])
+    ];
+    const hasDomainTerm = /매출|이자수익|순이자|수수료|영업이익|순이익|이익률|마진|실적|손익|원가|판관비|비용|환율|사업부문|부문|공시|보고서|재무|흑자|적자|증감|증가율|감소율|요약|핵심|브리핑|접수번호|HBM|메모리|반도체|모바일|갤럭시|관세|배터리|ESS|마일스톤|플랫폼|연구개발|R&D|인센티브|하이브리드|바이오/.test(t);
+    const matchedSpecificReason = allReasonsPool.find((r) => {
+      const tokens = (r.factor || '').split(/[\s·,()]+/).filter((w) => w.length >= 2);
+      return tokens.some((w) => t.toLowerCase().includes(w.toLowerCase()));
+    });
+
+    if (!hasDomainTerm && !matchedSpecificReason) {
+      return {
+        q: t, label: '범위 밖 질문', bg: '#EEF1F4', fg: '#26303C',
+        a: `${compName} FY${briefingYear} 사업보고서 실적·공시와 관련 없는 질문에는 답하지 않습니다. 매출액·영업이익·영업이익률 변화나 사업부문, 공시 근거에 대해 물어봐 주세요.`,
+        hasQuote: false, quote: '', src: ''
+      };
+    }
+
+    // 4. 사업부문 질의 처리
+    if (/사업부문|부문|DS|DX|MX|DRAM|NAND/.test(t)) {
+      const segList = liveData?.analysis?.segment_analysis || [];
+      if (segList.length > 0) {
+        return {
+          q: t, label: '근거 확인 · 사업부문', bg: '#E3F5F2', fg: '#075F57',
+          a: `${compName} 주요 사업부문 요약: ${segList.join(' / ')}`,
+          hasQuote: true, quote: segList[0], src: `FY${briefingYear} 사업보고서 · 사업부문 요약`
+        };
+      }
+    }
+
+    // 5. 전체 요약 질의 처리
+    if (/요약|핵심|총평|어때|어땠/.test(t) && !/이익률|영업이익|매출|왜|이유|원인/.test(t)) {
+      return {
+        q: t, label: '브리핑 요약', bg: '#E8EEFF', fg: '#2A4CB0',
+        a: liveData?.analysis?.summary || `${data.revenue.calc} ${data.operating_profit.calc}`,
+        hasQuote: false, quote: '', src: ''
+      };
+    }
+
+    // 6. 특정 지표(매출액·영업이익·영업이익률) 계산 또는 근거 매칭
+    const targetMetric = /이익률|마진/.test(t) ? 'operating_margin' : /영업이익|흑자|적자/.test(t) ? 'operating_profit' : 'revenue';
     const d = data[targetMetric];
-    if (/얼마|몇|증가율|감소율|변화/.test(t) && !/왜|이유|원인/.test(t)) {
+
+    if (/얼마|몇|증가율|감소율|수치|규모|접수번호/.test(t) && !/왜|이유|원인/.test(t)) {
       return { q: t, label: '계산 결과', bg: '#E8EEFF', fg: '#2A4CB0', a: d.calc, hasQuote: false, quote: '', src: '' };
     }
+
+    if (targetMetric !== 'operating_margin' && matchedSpecificReason) {
+      return {
+        q: t, label: '근거 확인 · 자동 검증', bg: '#E3F5F2', fg: '#075F57',
+        a: `${d.template}: ${matchedSpecificReason.factor}`,
+        hasQuote: true, quote: matchedSpecificReason.quote, src: `FY${briefingYear} 사업보고서 · IV. 이사의 경영진단 및 분석의견 · 문장 ${matchedSpecificReason.sid}`
+      };
+    }
+
     if (d.reasons.length) {
       const r = d.reasons[0];
       return {
@@ -295,6 +362,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
         hasQuote: true, quote: r.quote, src: `FY${briefingYear} 사업보고서 · IV. 이사의 경영진단 및 분석의견 · 문장 ${r.sid}`
       };
     }
+
     return {
       q: t,
       label: '근거 미확인',
