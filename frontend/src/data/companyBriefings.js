@@ -5,9 +5,9 @@ export const PRESET_BRIEFINGS = {
     company: { corp_name: '삼성전자', stock_code: '005930', corp_code: '00126380' },
     year: 2025,
     financials: {
-      revenue: { current: 333605300000000, prior: 300870900000000, growth_rate: 10.88 },
-      operating_profit: { current: 43601100000000, prior: 32726100000000, growth_rate: 33.23 },
-      net_profit: { current: 34500000000000, prior: 31200000000000, growth_rate: 10.58 },
+      revenue: { current: 333605938000000, prior: 300870903000000, growth_rate: 10.88 },
+      operating_profit: { current: 43601051000000, prior: 32725961000000, growth_rate: 33.23 },
+      net_profit: { current: 45206805000000, prior: 34451351000000, growth_rate: 31.22 },
       operating_margin: { current: 13.07, prior: 10.88, diff_pp: 2.19 }
     },
     filing_info: { report_nm: '사업보고서 (2025.12)', rcept_no: '20260310002820' },
@@ -90,15 +90,15 @@ export const PRESET_BRIEFINGS = {
     company: { corp_name: '알테오젠', stock_code: '196170', corp_code: '00890632' },
     year: 2025,
     financials: {
-      revenue: { current: 585000000000, prior: 278500000000, growth_rate: 110.05 },
-      operating_profit: { current: 322000000000, prior: 76500000000, growth_rate: 320.92 },
-      net_profit: { current: 280000000000, prior: 68000000000, growth_rate: 311.76 },
-      operating_margin: { current: 55.04, prior: 27.47, diff_pp: 27.57 }
+      revenue: { current: 215858918957, prior: 102854620800, growth_rate: 109.87 },
+      operating_profit: { current: 106900077097, prior: 25403990856, growth_rate: 320.8 },
+      net_profit: { current: 145172981930, prior: 60690355931, growth_rate: 139.2 },
+      operating_margin: { current: 49.52, prior: 24.7, diff_pp: 24.82 }
     },
     filing_info: { report_nm: 'FY2025 사업보고서 (최종본)', rcept_no: '20260319000311' },
     analysis: {
-      headline: '알테오젠 키트루다SC 상업화 마일스톤 수령으로 영업이익 320.9% 폭증',
-      summary: '알테오젠은 MSD(머크)의 면역항암제 키트루다SC 글로벌 임상 3상 완료 및 허가 신청에 따른 대규모 마일스톤 기술료 유입으로 매출 5,850억 원, 영업이익률 55.0%를 달성했습니다.',
+      headline: '알테오젠 키트루다SC 상업화 마일스톤 수령으로 영업이익 320.8% 증가',
+      summary: '알테오젠은 MSD(머크)의 면역항암제 키트루다SC 글로벌 임상 3상 완료 및 허가 신청에 따른 대규모 마일스톤 기술료 유입으로 매출 2,159억 원(+109.9%), 영업이익 1,069억 원, 영업이익률 49.5%를 기록했습니다.',
       reasons: [
         'MSD 키트루다SC 피하주사 제형 독점 라이선스 계약에 따른 단계별 마일스톤 유입',
         'ALT-B4 인간 히알루로니다제 플랫폼의 다국적 제약사 기술수출 확대',
@@ -118,15 +118,15 @@ export const PRESET_BRIEFINGS = {
     company: { corp_name: 'LG에너지솔루션', stock_code: '373220', corp_code: '01515325' },
     year: 2025,
     financials: {
-      revenue: { current: 28400000000000, prior: 25620000000000, growth_rate: 10.85 },
-      operating_profit: { current: 1120000000000, prior: 575000000000, growth_rate: 94.78 },
-      net_profit: { current: 840000000000, prior: 338000000000, growth_rate: 148.52 },
-      operating_margin: { current: 3.94, prior: 2.24, diff_pp: 1.70 }
+      revenue: { current: 23671759000000, prior: 25619585000000, growth_rate: -7.6 },
+      operating_profit: { current: 1346120000000, prior: 575387000000, growth_rate: 133.95 },
+      net_profit: { current: 80803000000, prior: 338602000000, growth_rate: -76.14 },
+      operating_margin: { current: 5.69, prior: 2.25, diff_pp: 3.44 }
     },
     filing_info: { report_nm: 'FY2025 사업보고서 (최종본)', rcept_no: '20260317001155' },
     analysis: {
-      headline: 'LG에너지솔루션 북미 ESS 전력망 생산 본격화로 영업이익 1.12조 반등',
-      summary: 'LG에너지솔루션은 전기차 캐즘(일시적 수요 둔화) 속에서도 북미 현지 ESS(에너지저장장치) 배터리 생산 확대와 고수익 제품 중심 판매로 영업이익 1.12조 원을 회복했습니다.',
+      headline: 'LG에너지솔루션 북미 ESS 전력망 생산 본격화로 영업이익 1.35조 반등',
+      summary: 'LG에너지솔루션은 전기차 캐즘(일시적 수요 둔화) 속에서도 북미 현지 ESS(에너지저장장치) 배터리 생산 확대와 고수익 제품 중심 판매로 영업이익 1.35조 원(+134.0%)을 회복했습니다. 매출은 23.7조 원(-7.6%), 당기순이익은 808억 원(-76.1%)입니다.',
       reasons: [
         '미국 전력망용 대용량 ESS 배터리 공급 확대 및 신규 수주 본격화',
         '북미 합작공장(JV) 생산성 향상에 따른 미국 IRA 첨단제조세액공제(AMPC) 보조금 수령',
