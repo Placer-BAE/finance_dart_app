@@ -14,6 +14,7 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
   const [fs, setFs] = useState('CFS'); // 'CFS' or 'OFS'
   const [draft, setDraft] = useState('');
   const [qa, setQa] = useState([]);
+  const [asking, setAsking] = useState(false);
   const [copied, setCopied] = useState(false);
 
   // Data source & pipeline state
@@ -286,16 +287,40 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
       };
     }
 
-    // 2. 타 기업·타 연도 범위 밖 질문 차단 가드레일
+    // 2. 타 기업 차단 가드레일 & 과거 연도 5개년 실데이터 우선 응답
     const otherCorpKeywords = ['삼성전자', '하이닉스', 'SK하이닉스', 'LG에너지솔루션', '현대차', '기아', '카카오', '네이버', 'NAVER', '신한지주', '셀트리온', '알테오젠', '에코프로', '하이브', 'POSCO', '포스코'];
     const mentionsOtherCorp = otherCorpKeywords.some((kw) => t.toLowerCase().includes(kw.toLowerCase()) && !compName.toLowerCase().includes(kw.toLowerCase()));
-    const mentionsOtherYear = /(201\d|2020|2021|2022|2023)/.test(t) && !t.includes(String(briefingYear)) && !t.includes(String(briefingYear - 1));
-    if (mentionsOtherCorp || mentionsOtherYear) {
+    if (mentionsOtherCorp) {
       return {
         q: t, label: '범위 밖 질문', bg: '#EEF1F4', fg: '#26303C',
-        a: `이 질의응답은 ${compName} FY${briefingYear} 사업보고서 범위에서만 답합니다. 다른 기업이나 연도는 해당 브리핑에서 확인해 주세요.`,
+        a: `이 질의응답은 ${compName} 사업보고서 범위에서만 답합니다. 다른 기업은 해당 기업 브리핑에서 확인해 주세요.`,
         hasQuote: false, quote: '', src: ''
       };
+    }
+
+    const yearMatch = t.match(/(20\d{2})/);
+    if (yearMatch) {
+      const askedYear = Number(yearMatch[1]);
+      if (askedYear !== briefingYear) {
+        const rec = syncedHistory.find((h) => Number(h.year) === askedYear);
+        if (rec) {
+          const metricStr = /이익률|마진/.test(t)
+            ? `영업이익률은 ${rec.operating_margin}%`
+            : /영업이익/.test(t)
+              ? `영업이익은 ${fmtCurrency(rec.operating_profit, true)}`
+              : `매출액은 ${fmtCurrency(rec.revenue, true)}`;
+          return {
+            q: t, label: '계산 결과', bg: '#E8EEFF', fg: '#2A4CB0',
+            a: `${compName}의 FY${askedYear} OpenDART 확정 ${metricStr}입니다. (매출 ${fmtCurrency(rec.revenue, true)} · 영업이익 ${fmtCurrency(rec.operating_profit, true)} · 영업이익률 ${rec.operating_margin}%)`,
+            hasQuote: false, quote: '', src: ''
+          };
+        }
+        return {
+          q: t, label: '범위 밖 질문', bg: '#EEF1F4', fg: '#26303C',
+          a: `${compName}의 FY${askedYear} 사업보고서 데이터는 현재 조회 범위에 포함되어 있지 않습니다.`,
+          hasQuote: false, quote: '', src: ''
+        };
+      }
     }
 
     // 3. 실적·재무·공시와 무관한 일반/일상 질문 차단 가드레일 (예: "배고프다", "질문", "안녕", "날씨")
@@ -375,11 +400,67 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
     };
   };
 
-  const handleAsk = (text) => {
-    const a = answer(text);
-    if (a) {
-      setQa([a, ...qa].slice(0, 5));
-      setDraft('');
+  const badgeColors = (type) => {
+    if (type === 'verified') return { bg: '#E3F5F2', fg: '#075F57' };
+    if (type === 'calc') return { bg: '#E8EEFF', fg: '#2A4CB0' };
+    return { bg: '#EEF1F4', fg: '#26303C' };
+  };
+
+  const handleAsk = async (text) => {
+    const q = (text || '').trim();
+    if (!q || asking) return;
+    setDraft('');
+    setAsking(true);
+
+    try {
+      const resp = await fetch('/api/live/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: q,
+          companyName: compName,
+          companyCode: compCode,
+          briefingYear,
+          financials: liveData?.financials || null,
+          history5y: syncedHistory,
+          reasons: [
+            ...(data.revenue?.reasons || []),
+            ...(data.operating_profit?.reasons || [])
+          ].slice(0, 8),
+          segments: liveData?.analysis?.segment_analysis
+            ? liveData.analysis.segment_analysis.map((s) => ({ name: s, factor: s }))
+            : [],
+          summary: liveData?.analysis?.summary || ''
+        })
+      });
+
+      if (resp.ok) {
+        const res = await resp.json();
+        const colors = badgeColors(res.type);
+        setQa((prev) => [
+          {
+            q,
+            label: res.label || '근거 확인 · 자동 검증',
+            bg: colors.bg,
+            fg: colors.fg,
+            a: res.answer,
+            hasQuote: Boolean(res.hasQuote && res.quote),
+            quote: res.quote || '',
+            src: res.src || ''
+          },
+          ...prev
+        ].slice(0, 5));
+        return;
+      }
+    } catch (e) {
+      // Fall back cleanly to local grounded handler
+    } finally {
+      setAsking(false);
+    }
+
+    const fallback = answer(q);
+    if (fallback) {
+      setQa((prev) => [fallback, ...prev].slice(0, 5));
     }
   };
 
@@ -923,9 +1004,10 @@ export default function BriefingView({ company, onBack, onGoTimeline }) {
               <button
                 type="submit"
                 className="btn"
-                style={{ minHeight: '48px', padding: '0 20px', borderRadius: '12px', border: 0, background: '#10161E', color: '#FFFFFF', fontFamily: 'inherit', fontSize: '15px', fontWeight: 600 }}
+                disabled={asking}
+                style={{ minHeight: '48px', padding: '0 20px', borderRadius: '12px', border: 0, background: asking ? '#64748B' : '#10161E', color: '#FFFFFF', fontFamily: 'inherit', fontSize: '15px', fontWeight: 600, cursor: asking ? 'wait' : 'pointer' }}
               >
-                묻기
+                {asking ? '답변 중...' : '묻기'}
               </button>
             </form>
 
